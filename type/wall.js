@@ -95,6 +95,36 @@ const wall = (() => {
     ctx.save();
     ctx.translate(p.x,p.y);
     ctx.rotate(p.angle*Math.PI/180);
+    if (p.finish === 'sticker') {
+      // Cache a padded alpha silhouette, so the die-cut edge follows the glyph.
+      if (!entry.stickerBacking) {
+        const edge=Math.max(4,Math.min(10,Math.min(entry.width,entry.height)*.04));
+        const pad=Math.ceil(edge+2);
+        const silhouette=document.createElement('canvas');
+        silhouette.width=entry.width;silhouette.height=entry.height;
+        const sc=silhouette.getContext('2d');sc.drawImage(entry.image,0,0);
+        sc.globalCompositeOperation='source-in';sc.fillStyle='#ffffff';sc.fillRect(0,0,entry.width,entry.height);
+        const backing=document.createElement('canvas');
+        backing.width=entry.width+pad*2;backing.height=entry.height+pad*2;
+        const bc=backing.getContext('2d');
+        bc.drawImage(silhouette,pad,pad);
+        for(let i=0;i<48;i++){
+          const angle=i*Math.PI*2/48;
+          bc.drawImage(silhouette,pad+Math.cos(angle)*edge,pad+Math.sin(angle)*edge);
+        }
+        entry.stickerBacking={image:backing,pad};
+      }
+      const backing=entry.stickerBacking;
+      const sx=w/entry.width,sy=h/entry.height;
+      ctx.save();
+      ctx.globalAlpha=1-fade*.35;
+      ctx.shadowColor='rgba(20,16,12,.32)';
+      ctx.shadowBlur=Math.max(3,Math.min(w,h)*.035);
+      ctx.shadowOffsetX=Math.max(1.5,Math.min(w,h)*.012);
+      ctx.shadowOffsetY=Math.max(3,Math.min(w,h)*.025);
+      ctx.drawImage(backing.image,-w/2-backing.pad*sx,-h/2-backing.pad*sy,w+backing.pad*sx*2,h+backing.pad*sy*2);
+      ctx.restore();
+    }
     if (paper) {
       ctx.save();
       ctx.shadowColor = 'rgba(23,17,13,.50)';
