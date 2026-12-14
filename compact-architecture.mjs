@@ -1,6 +1,6 @@
-import {stairSections} from './stair-boundaries.mjs?v=joined-stairs-3';
+import {stairSections} from './stair-boundaries.mjs?v=junctions-1';
 import {spaceSpec}from './area-spaces.mjs?v=desktop-space-1';
-import {pointOnEdge,edgeWidth} from './stair-path.mjs?v=joined-stairs-3';
+import {pointOnEdge,edgeWidth} from './stair-path.mjs?v=junctions-1';
 export const BLUE_BACKGROUND='#174bb4';
 export const SPACE_RULES=[
  {name:'간판이 접힌 S자 터널',height:3.6,spacing:1.05,section:'slot',motif:/neon|sign|logo/},
