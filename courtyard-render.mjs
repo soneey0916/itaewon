@@ -73,5 +73,5 @@ export function buildCourtyard(o){
   const m=panel(a,x,y,z,1.7,2,yaw,world,true);m.userData.note=p.note;m.userData.node=p.node;m.userData.pilotAction=p.action;registerNote(m,p);notes.push(m);
  });
  const lights=[];for(const [x,y,z,color,power]of [[-7,2,5,'#ffd3a4',5],[6,6,-6,'#ffd9aa',6],[0,-4,0,'#86c9de',7]]){const light=new THREE.PointLight(color,power,11,2);light.position.set(x,y,z);world.add(light);lights.push(light)}
- return{eyeHeight:()=>1.65,react(mesh){if(!mesh.userData.pilotAction)return false;mesh.material.color.set(mesh.userData.lit?'#b5dbd5':'#ffffff');mesh.userData.lit=!mesh.userData.lit;return true},tick(time){lights[1].intensity=6+Math.sin(time*.0008)*.25}};
+ return{beforeRender(){},eyeHeight:()=>1.65,react(mesh){if(!mesh.userData.pilotAction)return false;mesh.material.color.set(mesh.userData.lit?'#b5dbd5':'#ffffff');mesh.userData.lit=!mesh.userData.lit;return true},tick(time){lights[1].intensity=6+Math.sin(time*.0008)*.25}};
 }

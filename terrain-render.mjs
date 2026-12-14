@@ -1,4 +1,4 @@
-import {buildCourtyard} from './courtyard-render.mjs?v=courtyard-1';
+import {buildCourtyard} from './courtyard-render.mjs?v=courtyard-2';
 import {landingWallSegments} from './stair-boundaries.mjs?v=junctions-1';
 import {buildLandingJunctions} from './landing-junctions.mjs?v=junctions-1';
 import {buildPilot} from './pilot-render.mjs?v=junctions-1';

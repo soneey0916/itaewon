@@ -1,4 +1,4 @@
-import {courtyardLayout,adaptCourtyard} from './courtyard-design.mjs?v=courtyard-1';
+import {courtyardLayout,adaptCourtyard} from './courtyard-design.mjs?v=courtyard-2';
 import {makeStairPath} from './stair-path.mjs?v=junctions-1';
 export const PILOT_NAMES=['잘린 글자의 수직 간판실','반사에만 남은 옆방','화분 밑으로 들어가는 정원'];
 export const isPilot=s=>s.room===0&&s.story<3;
