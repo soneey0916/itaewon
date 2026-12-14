@@ -6,7 +6,7 @@ const wall = (() => {
   const ctx = canvas.getContext('2d');
   const surface = get('wallSurface');
   const effects = {rain:'Rain · 비',tear:'Tear · 찢김',wind:'Wind · 바람',fade:'Fade · 바램',dirt:'Dirt · 오염',overlap:'Overlap · 겹침'};
-  const dimensions = {scale:['크기',15,150,'%'], angle:['회전',-180,180,'°'], x:['가로',0,100,'%'], y:['세로',0,100,'%']};
+  const dimensions = {scale:['크기',5,400,'%'], angle:['회전',-180,180,'°'], x:['가로',0,100,'%'], y:['세로',0,100,'%']};
   const freshEffects = () => Object.fromEntries(Object.keys(effects).map(key => [key,0]));
   const textureImages = {};
   const snapshots = {};
@@ -57,7 +57,7 @@ const wall = (() => {
   function placementRect(p) {
     const entry = snapshots[p.snapshot];
     if (!entry) return {w:0,h:0};
-    const scale = p.scale / 100 * Math.min(900 / entry.width,530 / entry.height);
+    const scale = p.scale / 100 * (p.baseScale || Math.min(900 / entry.width,530 / entry.height));
     return {w:entry.width * scale,h:entry.height * scale};
   }
 
@@ -81,6 +81,15 @@ const wall = (() => {
     const entry = snapshots[p.snapshot];
     if (!entry || !raster(entry.image)) return;
     const {w,h} = placementRect(p);
+    let artwork=entry.image;
+    if(p.ink){
+      if(entry.tintColor!==p.ink){
+        const image=document.createElement('canvas');image.width=entry.width;image.height=entry.height;
+        const c=image.getContext('2d');c.drawImage(entry.image,0,0);c.globalCompositeOperation='source-in';c.fillStyle=p.ink;c.fillRect(0,0,image.width,image.height);
+        entry.tinted=image;entry.tintColor=p.ink;
+      }
+      artwork=entry.tinted;
+    }
     const [rain,tear,wind,fade,dirt,overlap] = Object.keys(effects).map(key => p.effects[key]/100);
     const paper = p.finish === 'paper';
     ctx.save();
@@ -105,13 +114,13 @@ const wall = (() => {
       ctx.save();
       ctx.globalAlpha = rain*.37;
       ctx.filter = 'blur(' + (rain*6 + 1) + 'px)';
-      ctx.drawImage(entry.image,-w/2,-h/2 + 2 + rain*13,w,h);
+      ctx.drawImage(artwork,-w/2,-h/2 + 2 + rain*13,w,h);
       ctx.restore();
     }
     ctx.globalAlpha = 1-fade*.56;
     ctx.filter = 'saturate(' + (1-fade*.87) + ') contrast(' + (1-fade*.35) + ')';
     if (!paper) ctx.globalCompositeOperation = 'multiply';
-    ctx.drawImage(entry.image,-w/2,-h/2,w,h);
+    ctx.drawImage(artwork,-w/2,-h/2,w,h);
     ctx.filter = 'none';
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
@@ -188,6 +197,10 @@ const wall = (() => {
       ctx.strokeStyle='#fffdf5';
       ctx.lineWidth=1;
       ctx.strokeRect(-w/2-7,-h/2-7,w+14,h+14);
+      const unit=canvas.width/canvas.getBoundingClientRect().width;
+      ctx.setLineDash([]);ctx.lineWidth=2*unit;ctx.strokeStyle='#151515';ctx.fillStyle='#c8ff36';
+      ctx.beginPath();ctx.moveTo(0,-h/2);ctx.lineTo(0,-h/2-30*unit);ctx.stroke();
+      for(const [x,y] of [[w/2,h/2],[0,-h/2-30*unit]]){ctx.beginPath();ctx.arc(x,y,8*unit,0,Math.PI*2);ctx.fill();ctx.stroke();}
     }
     ctx.restore();
   }
@@ -204,6 +217,7 @@ const wall = (() => {
     const p=selected();
     get('wallPlacement').disabled=get('wallWeather').disabled=!p;
     get('wallFinish').value=p?.finish || 'paper';
+    get('wallInk').value=p?.ink || '#151515';
     surface.value=state.surface;
     for(const [key,{input,output,unit}] of Object.entries(controls)){
       const value = key in effects ? p?.effects[key] ?? 0 :
@@ -216,13 +230,13 @@ const wall = (() => {
     state.placements.forEach((item,index) => {
       const button=document.createElement('button');
       button.type='button';
-      button.textContent='부착물 '+(index+1);
+      button.textContent=(item.label || '부착물')+' '+(index+1);
       button.setAttribute('aria-pressed',String(item.id===state.selected));
       button.onclick=()=>{state.selected=item.id;sync();changed();};
       layers.append(button);
     });
     get('wallSource').textContent=wallTextures[state.surface].source;
-    get('wallStatus').textContent=state.placements.length ? state.placements.length+'개 부착 · 드래그하거나 위치 슬라이더로 이동' : '부착물 없음';
+    get('wallStatus').textContent=state.placements.length ? state.placements.length+'개 글리프 · 몸체로 이동 / 오른쪽 아래 점으로 크기 / 위쪽 점으로 회전' : '부착물 없음';
     get('wallEmpty').hidden=state.placements.length>0;
     draw();
   }
@@ -237,6 +251,16 @@ const wall = (() => {
     changed();
   }
 
+  function addGlyphs(items,bounds){
+    const factor=Math.min(1,1100/(bounds.right-bounds.left+16),650/(bounds.bottom-bounds.top+16));
+    const cx=(bounds.left+bounds.right)/2,cy=(bounds.top+bounds.bottom)/2;
+    for(const item of items){
+      const id='glyph-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);
+      snapshots[id]={image:item.image,width:item.image.width,height:item.image.height,paper:'#eee9dc'};
+      state.placements.push({id,snapshot:id,label:item.label,seed:Math.random()*1000,x:canvas.width/2+(item.x-cx)*factor,y:canvas.height/2+(item.y-cy)*factor,scale:100,baseScale:factor,angle:0,finish:'ink',effects:freshEffects()});state.selected=id;
+    }
+    sync();changed();
+  }
   function point(event){
     const r=canvas.getBoundingClientRect();
     return {x:(event.clientX-r.left)*canvas.width/r.width,y:(event.clientY-r.top)*canvas.height/r.height};
@@ -244,6 +268,13 @@ const wall = (() => {
   canvas.addEventListener('pointerdown',event=>{
     if(event.button!==0) return;
     const at=point(event);
+    const current=selected();
+    if(current){
+      const {w,h}=placementRect(current),a=current.angle*Math.PI/180,dx=at.x-current.x,dy=at.y-current.y;
+      const x=dx*Math.cos(a)+dy*Math.sin(a),y=-dx*Math.sin(a)+dy*Math.cos(a),unit=canvas.width/canvas.getBoundingClientRect().width;
+      const mode=Math.hypot(x-w/2,y-h/2)<18*unit?'scale':Math.hypot(x,y+h/2+30*unit)<18*unit?'rotate':null;
+      if(mode){drag={p:current,mode,startAngle:Math.atan2(dy,dx),angle:current.angle,scale:current.scale,distance:Math.hypot(dx,dy)};canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
+    }
     const hit=[...state.placements].reverse().find(p=>{
       const {w,h}=placementRect(p);
       const angle=-p.angle*Math.PI/180;
@@ -252,24 +283,30 @@ const wall = (() => {
         Math.abs(dx*Math.sin(angle)+dy*Math.cos(angle))<=h/2;
     });
     state.selected=hit?.id ?? null;
-    if(hit){drag={p:hit,x:at.x-hit.x,y:at.y-hit.y};canvas.setPointerCapture(event.pointerId);}
+    if(hit){drag={p:hit,mode:'move',x:at.x-hit.x,y:at.y-hit.y};canvas.setPointerCapture(event.pointerId);}
     sync();
     changed();
   });
   canvas.addEventListener('pointermove',event=>{
     if(!drag) return;
     const at=point(event);
+    if(drag.mode==='scale') drag.p.scale=Math.max(5,Math.min(400,drag.scale*Math.hypot(at.x-drag.p.x,at.y-drag.p.y)/Math.max(1,drag.distance)));
+    else if(drag.mode==='rotate') drag.p.angle=((drag.angle+(Math.atan2(at.y-drag.p.y,at.x-drag.p.x)-drag.startAngle)*180/Math.PI+540)%360)-180;
+    else{
     drag.p.x=Math.max(0,Math.min(canvas.width,at.x-drag.x));
     drag.p.y=Math.max(0,Math.min(canvas.height,at.y-drag.y));
+    }
     draw();
-    for(const key of ['x','y']){
-      controls[key].input.value=positionValue(drag.p,key);
-      controls[key].output.value=controls[key].input.value+'%';
+    for(const key of ['x','y','scale','angle']){
+      controls[key].input.value=['x','y'].includes(key)?positionValue(drag.p,key):Math.round(drag.p[key]);
+      controls[key].output.value=controls[key].input.value+controls[key].unit;
     }
   });
   for(const event of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(event,()=>{
     if(drag){drag=null;changed();}
   });
+  get('wallInk').addEventListener('input',()=>{if(selected()){selected().ink=get('wallInk').value;draw();changed();}});
+  get('wallInkReset').onclick=()=>{if(selected()){selected().ink=null;sync();changed();}};
   surface.addEventListener('change',()=>{state.surface=surface.value;sync();changed();});
   get('wallFinish').addEventListener('change',()=>{if(selected()){selected().finish=get('wallFinish').value;draw();changed();}});
   get('wallDuplicate').onclick=()=>{
@@ -318,5 +355,5 @@ const wall = (() => {
     sync();
   }
   sync();
-  return {add,draw,serialize,restore,canvas,hasPlacements:()=>state.placements.length>0};
+  return {add,addGlyphs,draw,serialize,restore,canvas,hasPlacements:()=>state.placements.length>0};
 })();

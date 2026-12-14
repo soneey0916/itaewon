@@ -129,6 +129,7 @@ canvas{display:block;width:100%;height:auto;background:white}
 <fieldset id="wallPlacement" class="settings" disabled>
 <legend>선택 부착물</legend>
 <div class="choices"><label>마감 <select id="wallFinish"><option value="paper">포스터 종이</option><option value="ink">벽에 찍은 잉크</option></select></label></div>
+<label>색상 <input id="wallInk" type="color" value="#151515"></label><button id="wallInkReset">원래 색상</button>
 <div id="wallDimensions" class="sliders"></div>
 <div class="choices"><button id="wallDuplicate" type="button">복제</button><button id="wallFront" type="button">맨 앞으로</button><button id="wallDelete" type="button">제거</button></div>
 </fieldset>
@@ -265,6 +266,7 @@ function assignEdit() {
   pendingEdit = undefined;
 }
 
+let captureGlyphIndex=null;
 function render() {
   document.querySelector('#sizeValue').value = size.value + ' px';
   document.querySelector('#spacingValue').value = spacing.value + ' px';
@@ -342,6 +344,7 @@ function render() {
   queue.sort((a,b) => (glyphStyles[a.glyph.sourceIndex]?.layer || 0) - (glyphStyles[b.glyph.sourceIndex]?.layer || 0));
   for (const {glyph, centerY, indent} of queue) {
       const {index, width, sourceIndex} = glyph;
+      if(captureGlyphIndex!==null && index!==captureGlyphIndex) continue;
       const style = glyphStyles[sourceIndex] || {};
       const offsetX = (randomAt(index, 0) - .5) * px * scatter * .95;
       const offsetY = (randomAt(index, 1) - .5) * px * scatter * 1.12;
@@ -360,7 +363,7 @@ function render() {
       const halfHeight = px * (.42 + wet * .15) * scale;
       const rx = Math.abs(Math.cos(rotation)) * halfWidth + Math.abs(Math.sin(rotation)) * halfHeight;
       const ry = Math.abs(Math.sin(rotation)) * halfWidth + Math.abs(Math.cos(rotation)) * halfHeight;
-      const bounds = {left:x-rx, top:y-ry, right:x+rx, bottom:y+ry, sourceIndex, x, y, rotation, halfWidth, halfHeight};
+      const bounds = {left:x-rx, top:y-ry, right:x+rx, bottom:y+ry, sourceIndex, index, x, y, rotation, halfWidth, halfHeight};
       glyphRegions.push(bounds);
       glyphBounds = glyphBounds ? {
         left:Math.min(glyphBounds.left,bounds.left), top:Math.min(glyphBounds.top,bounds.top),
@@ -487,6 +490,6 @@ Promise.all(sets.map(set => document.fonts.load('150px ' + set.family, set.keys)
 }
 </script>
 <script src="wall-textures.js"></script>
-<script src="wall.js"></script>
-<script src="studio.js"></script>
+<script src="wall.js?v=glyph-edit-2"></script>
+<script src="studio.js?v=glyph-edit-2"></script>
 </html>

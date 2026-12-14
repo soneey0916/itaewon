@@ -123,9 +123,24 @@
   }
 
   get('sendWall').onclick=()=>{
-    const snapshot=makeComposition();
-    if(!snapshot) return;
-    wall.add(snapshot,options.transparent.checked || options.paper.value.toLowerCase()==='#ffffff'?'#eee9dc':options.paper.value);
+    if(!glyphBounds) return;
+    const regions=[...glyphRegions],bounds={...glyphBounds},items=[];
+    const transparent=options.transparent.checked;
+    capturing=true;
+    try{
+      options.transparent.checked=true;
+      for(const region of regions){
+        captureGlyphIndex=region.index;render();
+        const b=glyphBounds;if(!b) continue;
+        const left=Math.max(0,Math.floor(b.left-8)),top=Math.max(0,Math.floor(b.top-8));
+        const w=Math.max(1,Math.min(canvas.width-left,Math.ceil(b.right+8)-left));
+        const h=Math.max(1,Math.min(canvas.height-top,Math.ceil(b.bottom+8)-top));
+        const image=document.createElement('canvas');image.width=w;image.height=h;
+        image.getContext('2d').drawImage(canvas,left,top,w,h,0,0,w,h);
+        items.push({image,x:left+w/2,y:top+h/2,label:input.value[region.sourceIndex]?.toUpperCase() || '글리프'});
+      }
+    }finally{captureGlyphIndex=null;options.transparent.checked=transparent;capturing=false;render();}
+    wall.addGlyphs(items,bounds);
     show('wall');
   };
   save.addEventListener('click',()=>{
