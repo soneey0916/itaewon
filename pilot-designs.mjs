@@ -1,7 +1,9 @@
+import {courtyardLayout,adaptCourtyard} from './courtyard-design.mjs?v=courtyard-1';
 import {makeStairPath} from './stair-path.mjs?v=junctions-1';
 export const PILOT_NAMES=['잘린 글자의 수직 간판실','반사에만 남은 옆방','화분 밑으로 들어가는 정원'];
 export const isPilot=s=>s.room===0&&s.story<3;
 export function pilotLayout(state){
+ if(state.story===0)return courtyardLayout();
  const story=state.story;
  const raw=story===0?[[0,0,7,7,6],[-4,1.8,0,4,3.5],[3,3.8,-5,4,3.5],[-3,5.8,-10,4,3.5],[3,7.8,-15,5,4]]:story===1?[[0,0,5,16,14],[-5,0,-4,4,3],[5,0,-4,4,3]]:[[0,0,7,20,20],[-5,0,-1,4,4],[5,0,-7,4,4]];
  const nodes=raw.map(([x,y,z,w,d],id)=>({id,x,y,z,w,d}));
@@ -38,7 +40,7 @@ export function pilotPlan(catalog,state,profile){
  const indices=s===0?[0,1,2,3]:s===1?[0,1,2,3]:[0,2,3,4];
  const props=indices.map((k,i)=>{const a=assets[k];return{asset:a,node:s===0?[0,1,2,4][i]:0,x:0,y:0,z:0,note:{story:s,room:0,index:i,assetId:a.id,label:a.label,title:text[i][1],text:text[i][2],revision:3},action:['primary','secondary','tertiary','surface'][i]}});
  const stairs=catalog.filter(a=>a.type==='stairs').slice(0,1);
- return{state,profile,layout,doors,props,walls:assets.filter(a=>!props.some(p=>p.asset.id===a.id)),stairs,canopies:[],backgroundAssets:[],horizon:null,skyMark:null,ids:[...assets,doorAsset,...stairs].map(a=>a.id),phase:0,pilot:s,curated:assets};
+ return adaptCourtyard({state,profile,layout,doors,props,walls:assets.filter(a=>!props.some(p=>p.asset.id===a.id)),stairs,canopies:[],backgroundAssets:[],horizon:null,skyMark:null,ids:[...assets,doorAsset,...stairs].map(a=>a.id),phase:0,pilot:s,curated:assets},catalog);
 }
 // A small navigation grid keeps auto-walks out of the giant planters.
 export function pilotWalk(layout,from,to){
