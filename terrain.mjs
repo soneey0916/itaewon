@@ -1,6 +1,6 @@
 import {spaceSpec}from './area-spaces.mjs?v=desktop-space-1';
-import {makeStairPath,sampleStair,pointOnEdge} from './stair-path.mjs?v=joined-stairs-1';
-export {pointOnEdge,edgeWidth,edgeHeight} from './stair-path.mjs?v=joined-stairs-1';
+import {makeStairPath,sampleStair,pointOnEdge} from './stair-path.mjs?v=joined-stairs-2';
+export {pointOnEdge,edgeWidth,edgeHeight} from './stair-path.mjs?v=joined-stairs-2';
 import {seeded} from './random.mjs?v=desktop-space-1';
 export const FORMS=['돌의 원형 극장','반사광 무도장','안쪽으로 이어지는 가게','네온 협곡','돛의 군도','시각의 수직 탑','공중 정원','배관 우물','접힌 편지 방','긴 식탁 회랑'];
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);

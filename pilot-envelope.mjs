@@ -1,5 +1,5 @@
-import {stairSections,landingWallSegments} from './stair-boundaries.mjs?v=joined-stairs-1';
-import {pointOnEdge,edgeWidth} from './stair-path.mjs?v=joined-stairs-1';
+import {stairSections,landingWallSegments} from './stair-boundaries.mjs?v=joined-stairs-2';
+import {pointOnEdge,edgeWidth} from './stair-path.mjs?v=joined-stairs-2';
 // Continuous photographic surfaces carry the structure; cutouts retain their contours on top.
 export function buildPilotEnvelope({THREE,plan,world,maps,box,panel,makeGeo,makeMat,getTexture}){
  const s=plan.pilot,L=plan.layout,A=plan.curated;

@@ -1,6 +1,6 @@
-import {pointOnEdge,edgeWidth} from './stair-path.mjs?v=joined-stairs-1';
+import {pointOnEdge,edgeWidth} from './stair-path.mjs?v=joined-stairs-2';
 // The stair renderer and its envelope consume these exact same boundary vertices.
-export {stairSections} from './stair-path.mjs?v=joined-stairs-1';
+export {stairSections} from './stair-path.mjs?v=joined-stairs-2';
 export function landingWallSegments(layout,n,doors=[]){
  const portals=layout.edges.filter(e=>e.a===n.id||e.b===n.id).map(e=>{const end=e.a===n.id?0:1,p=pointOnEdge(e,end),near=pointOnEdge(e,end? .98:.02),dx=p.x-near.x,dz=p.z-near.z,len=Math.hypot(dx,dz)||1;return{x:p.x,z:p.z,dx:dx/len,dz:dz/len,r:edgeWidth(e,end)/2+.22}});
  for(const d of doors.filter(d=>d.node===n.id))portals.push({x:d.x,z:d.z,dx:Math.sin(d.yaw),dz:Math.cos(d.yaw),r:1.3});

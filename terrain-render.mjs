@@ -1,5 +1,5 @@
-import {buildPilot} from './pilot-render.mjs?v=joined-stairs-1';
-import {buildCurvedStair,buildPhotoArchitecture,roomRule}from './compact-architecture.mjs?v=joined-stairs-1';
+import {buildPilot} from './pilot-render.mjs?v=joined-stairs-2';
+import {buildCurvedStair,buildPhotoArchitecture,roomRule}from './compact-architecture.mjs?v=joined-stairs-2';
 export function buildTerrainWorld(options){
  if(options.plan.pilot!==undefined)return buildPilot(options);
  const {THREE,plan,world,box,panel,maps,registerStair,animations,makeGeo,makeMat,registerNote,registerPlatform,getTexture,registerStructure}=options;
