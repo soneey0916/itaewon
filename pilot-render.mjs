@@ -13,7 +13,7 @@ export function buildPilot(o){
  };
  const glow=(color,x,y,z,power=3)=>{const l=new THREE.PointLight(color,power,12,2);l.position.set(x,y,z);world.add(l);lights.push(l);return l};
  const floorColor=s===0?'#e4d3b4':s===1?'#8b9aa7':'#d3c3a4';
- if(L.floorRect){const r=L.floorRect;registerPlatform(box(r.x1-r.x0,.45,r.z1-r.z0,(r.x0+r.x1)/2,-.225,(r.z0+r.z1)/2,maps.tile,floorColor),{id:0})}
+ if(L.floorRect){const r=L.floorRect;registerPlatform(box(r.x1-r.x0,.45,r.z1-r.z0,(r.x0+r.x1)/2,-.225,(r.z0+r.z1)/2,s===2?maps.brick:maps.tile,floorColor),{id:0})}
  else{for(const n of L.nodes)registerPlatform(box(n.w,.35,n.d,n.x,n.y-.175,n.z,maps.wood,floorColor),n);for(const e of L.edges)registerStair(buildCurvedStair({THREE,edge:e,world,box,maps}),e)}
  let reflectionScene,reflectionCamera,target,reflectionPlane,hiddenDoor;
  if(s===0){
@@ -57,12 +57,10 @@ export function buildPilot(o){
   glow('#e2eeff',-3,4,3,5);glow('#ffcfa1',5,2,-4,2);
  }else{
   // Enlarged photographic planters become walls. The walking ground stays level.
-  const planter=(a,x,z,w,h,angle)=>{const front=photo(a,x,0,z,w,h,angle);const side=photo(a,x+.12,0,z-.18,w*.56,h,angle+Math.PI/2);contactShadow(x,0,z,w*.9);return[front,side]};
-  planter(assets[0],-4,1,7.5,11.5,.15);planter(assets[2],3.8,-4,8.5,8.5,-.2);
+  const planter=(a,x,z,w,h,angle,action,note)=>{const front=photo(a,x,0,z,w,h,angle,action,note);interactive.push(front);const side=photo(a,x+.12,0,z-.18,w*.56,h,angle+Math.PI/2);contactShadow(x,0,z,w*.9);return[front,side]};
+  planter(assets[0],-4,1,7.5,11.5,.15,'primary',plan.props[0].note);planter(assets[2],3.8,-4,8.5,8.5,-.2,'secondary',plan.props[1].note);
   photo(assets[3],-7,0,-8,7.3,10,0);photo(assets[3],7.5,0,-10,6.2,8.5,-.25);
   for(let i=0;i<3;i++)photo(assets[4],-7+i*6,5.8,-9.5,6.5,2.5,0);
-  interactive.push(photo(assets[0],-3.2,.1,2,2.2,3.2,.15,'primary',plan.props[0].note));
-  interactive.push(photo(assets[2],3,.1,-2.9,2.1,2.1,-.2,'secondary',plan.props[1].note));
   const leaf=photo(assets[3],5,0,-6.9,5.3,7,0,'tertiary',plan.props[2].note);interactive.push(leaf);leaves.push(leaf);
   interactive.push(photo(assets[4],-6,.1,-5,3.5,1.2,.2,'surface',plan.props[3].note));
   const water=new THREE.Mesh(makeGeo(new THREE.CircleGeometry(2.5,48)),makeMat(new THREE.MeshBasicMaterial({color:'#9bd8d9',transparent:true,opacity:.0,depthWrite:false})));water.rotation.x=-Math.PI/2;water.position.set(1.3,.015,-1.2);world.add(water);hiddenDoor=water;
