@@ -1,4 +1,5 @@
-import {pointOnEdge,edgeWidth} from './stair-path.mjs?v=desktop-space-1';
+import {stairSections,landingWallSegments} from './stair-boundaries.mjs?v=joined-stairs-1';
+import {pointOnEdge,edgeWidth} from './stair-path.mjs?v=joined-stairs-1';
 // Continuous photographic surfaces carry the structure; cutouts retain their contours on top.
 export function buildPilotEnvelope({THREE,plan,world,maps,box,panel,makeGeo,makeMat,getTexture}){
  const s=plan.pilot,L=plan.layout,A=plan.curated;
@@ -11,25 +12,33 @@ export function buildPilotEnvelope({THREE,plan,world,maps,box,panel,makeGeo,make
   // A common lower court anchors the stair shaft and its photographic fins.
   box(16,.8,34,0,-.8,-6,maps.brick,'#a99888');
   for(const side of [-1,1]){for(const z of [6,0,-7,-14,-20]){wall(side*7.5,-.4,z,4.7,14,Math.PI/2,maps.facade,'#9d8a89');photograph(A[4],side*7.46,0,z,4.5,13.2,Math.PI/2);}}
+  const shell={positions:[],uvs:[],indices:[]},ceiling={positions:[],uvs:[],indices:[]};
+  const collect=(batch,a,b,c,d,u0=0,u1=1)=>{const k=batch.positions.length/3;batch.positions.push(...a,...b,...c,...d);batch.uvs.push(u0,0,u1,0,u1,1,u0,1);batch.indices.push(k,k+1,k+2,k,k+2,k+3)};
+  const finish=(batch,map,color)=>{const g=makeGeo(new THREE.BufferGeometry());g.setAttribute('position',new THREE.Float32BufferAttribute(batch.positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(batch.uvs,2));g.setIndex(batch.indices);g.computeVertexNormals();world.add(new THREE.Mesh(g,makeMat(new THREE.MeshStandardMaterial({map,color,side:THREE.DoubleSide,roughness:.9}))))};
   for(const e of L.edges){
-   const count=Math.ceil(e.track.length/1.15),stations=[];
-   for(let i=0;i<=count;i++){const t=i/count,p=pointOnEdge(e,t),before=pointOnEdge(e,Math.max(0,t-.01)),after=pointOnEdge(e,Math.min(1,t+.01)),yaw=Math.atan2(after.x-before.x,after.z-before.z),w=edgeWidth(e,t)/2+.16;stations.push({p,yaw,w});}
-   for(let i=1;i<stations.length;i++){
-    const a=stations[i-1],b=stations[i];
-    for(const side of [-1,1]){
-     const aa=[a.p.x+Math.cos(a.yaw)*a.w*side,a.p.y,a.p.z-Math.sin(a.yaw)*a.w*side];
-     const bb=[b.p.x+Math.cos(b.yaw)*b.w*side,b.p.y,b.p.z-Math.sin(b.yaw)*b.w*side];
-     // Low continuous parapet on the shaft side, full collage wall on the outer side.
-     const h=side===(e.id%2?1:-1)?3.4:1.05;
-     face([aa,bb,[bb[0],bb[1]+h,bb[2]],[aa[0],aa[1]+h,aa[2]]],maps.facade,'#cdbdac');
-     const center={x:(aa[0]+bb[0])/2,y:(aa[1]+bb[1])/2,z:(aa[2]+bb[2])/2};
-     photograph(A[(i+e.id)%A.length],center.x,center.y+.12,center.z,1.25,h-.15,(a.yaw+b.yaw)/2+Math.PI/2);
+   const sections=stairSections(e);
+   for(let i=1;i<sections.length;i++){
+    const a=sections[i-1],b=sections[i],bottom=a.p.y+.006;
+    for(const side of ['left','right']){
+     const A=a[side],B=b[side],h=side===(e.id%2?'left':'right')?3.35:1.15;
+     // Continuous cheeks close the underside; inner faces share the tread edge without an offset.
+     collect(shell,[A.x,-.4,A.z],[B.x,-.4,B.z],[B.x,bottom+h,B.z],[A.x,bottom+h,A.z],a.q*e.track.length,b.q*e.track.length);
+     if(i%8===4){const yaw=Math.atan2(-(B.z-A.z),B.x-A.x),x=(A.x+B.x)/2,z=(A.z+B.z)/2;
+      const m=photograph(ACTION_ASSET(e.id,i),x,bottom+.2,z,.6,Math.min(.8,h-.25),yaw);m.position.x+=(a.p.x-x)*.018;m.position.z+=(a.p.z-z)*.018;
+     }
     }
-    if(i%2===0){const x=(a.p.x+b.p.x)/2,z=(a.p.z+b.p.z)/2,y=(a.p.y+b.p.y)/2+3.45;roof(x,y,z,a.w*2+.15,1.2,signMap,'#e4cabe');}
+    collect(ceiling,[a.left.x,a.p.y+3.4,a.left.z],[a.right.x,a.p.y+3.4,a.right.z],[b.right.x,b.p.y+3.4,b.right.z],[b.left.x,b.p.y+3.4,b.left.z],a.q*e.track.length,b.q*e.track.length);
    }
   }
-  // Landings meet the same walls and overhead sign lintels, leaving the walking exits clear.
-  for(const n of L.nodes){photograph(A[1],n.x,n.y+3.5,n.z,n.w+.4,1.0);for(const side of [-1,1])box(.16,3.55,.16,n.x+side*(n.w/2+.06),n.y+1.775,n.z,maps.wood,'#ad9689');}
+  function ACTION_ASSET(edge,i){return A[(edge+Math.floor(i/8))%A.length]}
+  for(const n of L.nodes){
+   for(const segment of landingWallSegments(L,n,plan.doors)){
+    const a=segment.a,b=segment.b;
+    collect(shell,[a.x,-.4,a.z],[b.x,-.4,b.z],[b.x,n.y+3.35,b.z],[a.x,n.y+3.35,a.z],0,segment.w);
+   }
+   collect(ceiling,[n.x-n.w/2,n.y+3.4,n.z-n.d/2],[n.x+n.w/2,n.y+3.4,n.z-n.d/2],[n.x+n.w/2,n.y+3.4,n.z+n.d/2],[n.x-n.w/2,n.y+3.4,n.z+n.d/2]);
+  }
+  finish(shell,maps.facade,'#c9b7a2');finish(ceiling,signMap,'#ddc9ad');
   // Connected rear terraces continue the shaft into a distant neighbourhood.
   for(let k=0;k<3;k++){
    const x=k%2?-15:15,y=2+k*3,z=-9-k*10;

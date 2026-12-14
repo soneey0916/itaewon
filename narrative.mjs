@@ -1,5 +1,5 @@
 import {evidenceMemory as objectMemory}from './plot.mjs?v=compact-tunnels-3';
-import {route}from './terrain.mjs?v=desktop-space-1';
+import {route}from './terrain.mjs?v=joined-stairs-1';
 import {PROFILES}from './profiles.mjs?v=compact-tunnels-3';
 import {soundKind,SOUND_NAMES}from './sound-tags.mjs?v=compact-tunnels-3';
 export function chapterFragments(story,room,assets){return assets.map((asset,index)=>{const memory=objectMemory(asset,{story,room,index});return{story,room,index,assetId:asset.id,label:asset.label,sound:soundKind(asset),title:memory.title,text:memory.text,revision:2}})}

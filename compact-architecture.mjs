@@ -1,5 +1,6 @@
+import {stairSections} from './stair-boundaries.mjs?v=joined-stairs-1';
 import {spaceSpec}from './area-spaces.mjs?v=desktop-space-1';
-import {pointOnEdge,edgeWidth} from './stair-path.mjs?v=desktop-space-1';
+import {pointOnEdge,edgeWidth} from './stair-path.mjs?v=joined-stairs-1';
 export const BLUE_BACKGROUND='#174bb4';
 export const SPACE_RULES=[
  {name:'간판이 접힌 S자 터널',height:3.6,spacing:1.05,section:'slot',motif:/neon|sign|logo/},
@@ -26,7 +27,7 @@ export function buildCurvedStair({THREE,edge,world,box,maps}){
  const g=new THREE.Group();world.add(g);
  // Adjacent treads share the same cross-section. Overlapping rectangular
  // boxes used to put several identical-depth top faces on each landing.
- const sections=Array.from({length:edge.treads+1},(_,i)=>{const q=i/edge.treads,p=pointOnEdge(edge,q),a=pointOnEdge(edge,Math.max(0,q-.001)),b=pointOnEdge(edge,Math.min(1,q+.001)),dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,w=edgeWidth(edge,q)/2;return{p,left:{x:p.x-dz/len*w,z:p.z+dx/len*w},right:{x:p.x+dz/len*w,z:p.z-dx/len*w}}});
+ const sections=stairSections(edge);
  const shape=(mesh,a,b)=>{const attr=mesh.geometry.attributes.position;for(let j=0;j<attr.count;j++){const section=attr.getZ(j)<0?a:b,corner=attr.getX(j)<0?section.left:section.right;attr.setX(j,corner.x);attr.setZ(j,corner.z)}attr.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingBox();mesh.geometry.computeBoundingSphere()};
  for(let i=0;i<edge.treads;i++){const a=sections[i],b=sections[i+1],top=a.p.y+.006;
   const tread=box(1,.12,1,0,top-.06,0,maps.tread,'#f0e9dc',g);shape(tread,a,b);tread.geometry.setIndex([...tread.geometry.index.array].slice(0,24));tread.geometry.clearGroups();

@@ -1,5 +1,6 @@
-import {buildPilotEnvelope} from './pilot-envelope.mjs?v=envelopes-3';
-import {buildCurvedStair} from './compact-architecture.mjs?v=desktop-space-1';
+import {landingWallSegments} from './stair-boundaries.mjs?v=joined-stairs-1';
+import {buildPilotEnvelope} from './pilot-envelope.mjs?v=joined-stairs-1';
+import {buildCurvedStair} from './compact-architecture.mjs?v=joined-stairs-1';
 export function buildPilot(o){
  const {THREE,plan,world,maps,box,panel,makeGeo,makeMat,registerPlatform,registerStair,registerNote,contactShadow,derived,getTexture}=o;
  const s=plan.pilot,L=plan.layout,assets=plan.curated,interactive=[],texts=[],leaves=[],lights=[];
@@ -29,13 +30,14 @@ export function buildPilot(o){
    const z=1-i*6.5,y=4.5+i*3.1;
    photo(assets[1],0,y,z,8.8,2.3,0);photo(assets[4],i%2?-5.3:5.3,0,z,1.2,y+2,0);
   }
-  const placements=[[-1.9,.12,5,1.8,2.4],[-4,2,0,2.8,1.4],[3,4,-5,1.5,1.9],[2.9,8,-15,2.5,1.7]];
-  plan.props.forEach((p,i)=>{const [x,y,z,w,h]=placements[i];const m=photo(p.asset,x,y,z,w,h,0,p.action,p.note);interactive.push(m);});
+  plan.props.forEach((p,i)=>{const n=L.nodes[p.node],segments=landingWallSegments(L,n,plan.doors).sort((a,b)=>b.w-a.w),segment=segments[0];
+   const x=(segment.a.x+segment.b.x)/2,z=(segment.a.z+segment.b.z)/2,yaw=Math.atan2(-(segment.b.z-segment.a.z),segment.b.x-segment.a.x),dx=n.x-x,dz=n.z-z,len=Math.hypot(dx,dz)||1;
+   const m=photo(p.asset,x+dx/len*.035,n.y+.7,z+dz/len*.035,Math.min(2.2,segment.w-.1),1.6,yaw,p.action,p.note);interactive.push(m);
+  });
   texts.push(label('빛은 다른 층에서 돌아온다',0,5.6,-1,4.3,'#ffdf77'));
   texts.push(label('남은 획 / 다른 높이의 주소',-2.6,8,-9,3.6,'#f4c3e7'));
   texts.forEach(m=>m.visible=false);
   glow('#ff669e',-3,3,1,7);glow('#ffd65a',3,8,-7,8);
-  for(const n of L.nodes){for(const side of [-1,1]){const rail=photo(assets[4],n.x+side*(n.w/2-.15),n.y+.1,n.z,.32,2.2,0);rail.material.color.set('#f6dda5')}}
  }else if(s===1){
   // One broad room. No elevated platforms, connecting tunnels or stair chains.
   box(16,.12,.22,0,.02,-6.8,maps.wood,'#c7cbd0');
