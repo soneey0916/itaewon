@@ -1,3 +1,4 @@
+import {buildPilotEnvelope} from './pilot-envelope.mjs?v=envelopes-1';
 import {buildCurvedStair} from './compact-architecture.mjs?v=desktop-space-1';
 export function buildPilot(o){
  const {THREE,plan,world,maps,box,panel,makeGeo,makeMat,registerPlatform,registerStair,registerNote,contactShadow,derived,getTexture}=o;
@@ -15,6 +16,7 @@ export function buildPilot(o){
  const floorColor=s===0?'#e4d3b4':s===1?'#8b9aa7':'#d3c3a4';
  if(L.floorRect){const r=L.floorRect;registerPlatform(box(r.x1-r.x0,.45,r.z1-r.z0,(r.x0+r.x1)/2,-.225,(r.z0+r.z1)/2,maps.tile,floorColor),{id:0})}
  else{for(const n of L.nodes)registerPlatform(box(n.w,.35,n.d,n.x,n.y-.175,n.z,maps.wood,floorColor),n);for(const e of L.edges)registerStair(buildCurvedStair({THREE,edge:e,world,box,maps}),e)}
+ buildPilotEnvelope(o);
  let reflectionScene,reflectionCamera,target,reflectionPlane,hiddenDoor;
  if(s===0){
   // Tall photographic fins form the shaft, with the sky left open between them.

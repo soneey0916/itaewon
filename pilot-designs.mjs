@@ -10,7 +10,7 @@ export function pilotLayout(state){
  const ea=story===0?extent(A):0,eb=story===0?extent(B):0;
  const start={x:A.x+dx/len*ea,y:A.y,z:A.z+dz/len*ea},end={x:B.x-dx/len*eb,y:B.y,z:B.z-dz/len*eb};
  const track=makeStairPath(start,end,id%2?1:4),rise=Math.abs(B.y-A.y);return{id,a,b,start,end,track,mode:id%2?1:4,width:[2.1,1.55,2.5,1.8][id],landing:id===1,steps:Math.max(1,Math.ceil(rise/.1)),treads:Math.max(8,Math.ceil(track.length/.22),Math.ceil(rise/.075))};});
- return{kind:story===0?5:6,name:PILOT_NAMES[story],pilot:story,spaceType:story,spec:{flat:story!==0},nodes,edges,floorRect:story===0?null:story===1?{x0:-8,x1:8,z0:-7,z1:12,y:0}:{x0:-10,x1:10,z0:-11,z1:11,y:0},blockers:story===2?[{x:-4,z:1,w:3,d:1.3},{x:3.8,z:-4,w:3.4,d:1.4}]:[],spawn:{x:0,y:0,z:story===0?8:story===1?7:8,yaw:story===0?-.03:story===1?.12:.1,pitch:story===0?.24:story===1?-.02:.08}};
+ return{kind:story===0?5:6,name:PILOT_NAMES[story],pilot:story,spaceType:story,spec:{flat:story!==0},nodes,edges,floorRect:story===0?null:story===1?{x0:-8,x1:8,z0:-7,z1:12,y:0}:{x0:-10,x1:10,z0:-11,z1:11,y:0},blockers:story===2?[{x:-4,z:1,w:3,d:1.3},{x:3.8,z:-4,w:3.4,d:1.4},{x:-9.4,z:0,w:.22,d:21},{x:9.4,z:0,w:.22,d:21},{x:0,z:-10.8,w:20,d:.22}]:[],spawn:{x:0,y:0,z:story===0?8:story===1?7:8,yaw:story===0?-.03:story===1?.12:.1,pitch:story===0?.24:story===1?-.02:.08}};
 }
 export function pilotPlan(catalog,state,profile){
  const find=name=>{const a=catalog.find(a=>a.name===name);if(!a)throw Error('Missing curated photograph '+name);return a};
