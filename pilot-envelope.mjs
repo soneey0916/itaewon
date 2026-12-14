@@ -68,8 +68,10 @@ export function buildPilotEnvelope({THREE,plan,world,maps,box,panel,makeGeo,make
     m.rotation.x=side>0?-1.05:-2.1;
    }
   }
-  wall(0,0,-10.8,20,4.5,0,maps.tile,'#c1ae8a');
-  for(let j=0;j<5;j++)photograph(A[4],-8+j*4,0,-10.76,4.05,4.4);
+  // Open garden windows frame the distant courts instead of a solid backdrop.
+  wall(0,4.1,-10.8,20,.65,0,maps.tile,'#c1ae8a');
+  for(const x of [-9,-3,3,9]){wall(x,0,-10.8,1.65,4.1,0,maps.tile,'#c1ae8a');photograph(A[4],x,0,-10.76,1.7,4.1);}
+  photograph(A[4],0,4.15,-10.74,20,1.25);
   // Three garden courts beyond the boundary form a terraced photographic backdrop.
   for(let k=0;k<3;k++){
    const x=-10+k*10,z=-19-k*5,y=1+k*1.2;
