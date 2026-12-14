@@ -1,4 +1,4 @@
-import {buildCourtyardFabric} from './courtyard-fabric.mjs?v=photomontage-2';
+import {buildCourtyardFabric} from './courtyard-fabric.mjs?v=photomontage-3';
 import {buildCurvedStair} from './compact-architecture.mjs?v=junctions-1';
 import {stairSections} from './stair-path.mjs?v=junctions-1';
 export function buildCourtyard(o){
@@ -28,6 +28,15 @@ export function buildCourtyard(o){
  const fragment=({x,y,z,w=6,d=8,rx=0,ry=0,rz=0,tint='#ffffff',roof=true})=>{
   const root=new THREE.Group();root.position.set(x,y,z);root.rotation.set(rx,ry,rz,'YXZ');world.add(root);
   slab(w,.34,d,0,-.17,0,stoneMap,'#bdc0b5',root);
+  if(Math.abs(rz)>.5){
+   // The floor of the sideways/upside-down street is itself a photographic facade.
+   const across=Math.ceil(w/4),along=Math.ceil(d/3.8);
+   for(let row=0;row<along;row++)for(let col=0;col<across;col++){
+    const asset=(row+col)%3===0?ivy:(row+col)%2?window:brick;
+    const ww=w/across,hh=d/along,xp=-w/2+(col+.5)*ww,zp=-d/2+(row+.5)*hh;
+    const skin=photo(asset,xp,0,zp,ww+.02,hh+.02,0,root,tint);skin.rotation.x=-Math.PI/2;skin.position.y=.018;
+   }
+  }
   slab(w,3.7,.24,0,1.85,-d/2,brickMap,'#c9b8a3',root);
   slab(.24,3.7,d,-w/2,1.85,0,brickMap,'#c7b5a4',root);
   const count=Math.max(1,Math.round(w/3));for(let i=0;i<count;i++){
