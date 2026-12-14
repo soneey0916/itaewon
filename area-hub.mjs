@@ -1,0 +1,3 @@
+import {mountIndex,readCurrent} from './exhibition-index.mjs?v=desktop-space-1';
+const p=new URLSearchParams(location.search),current=readCurrent(),area='ABCDEFGHIJ'.indexOf((p.get('area')||'').toUpperCase());
+mountIndex(document.getElementById('exhibition-index'),{state:{...(current||{story:area>=0?area:0,room:0,seed:'itaewon'}),seed:p.get('seed')||current?.seed||'itaewon'},selected:area>=0?area:current?.story??0,complete:p.has('complete')});

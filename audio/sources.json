@@ -1,0 +1,129 @@
+{
+  "note": "Reference field recordings from other places, not field recordings from Itaewon.",
+  "tracks": {
+    "mosque": {
+      "file": "mosque-call.ogg",
+      "title": "Call to prayer from the Prophet mosque",
+      "author": "ejaz215",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg",
+      "changes": "원본 녹음 전체 사용. 재생 시 거리감을 위한 저역 통과 필터·음량·페이드 적용."
+    },
+    "residential": {
+      "file": "residential.mp3",
+      "title": "Residential Morning Ambience in Al-Tireh, Ramallah",
+      "author": "sounds_from_palestine",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://freesound.org/people/sounds_from_palestine/sounds/844399/",
+      "changes": "공개 HQ 미리듣기 녹음. 음량 조절·반복 경계 교차 페이드."
+    },
+    "birds": {
+      "file": "birds.mp3",
+      "title": "ambience birds loop.wav",
+      "author": "soundofsong",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://freesound.org/people/soundofsong/sounds/640781/",
+      "changes": "공개 HQ 미리듣기 녹음. 음량 조절·반복 경계 교차 페이드."
+    },
+    "street": {
+      "file": "quiet-street.mp3",
+      "title": "STREET AMBIANCE",
+      "author": "SamuelGremaud",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://freesound.org/people/SamuelGremaud/sounds/417525/",
+      "changes": "공개 HQ 미리듣기 녹음. 음량 조절·거리 필터·반복 경계 교차 페이드."
+    },
+    "people": {
+      "file": "restaurant.ogg",
+      "title": "Restaurant ambience",
+      "author": "stephan",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Restaurant_ambience.ogg",
+      "source": "https://commons.wikimedia.org/wiki/File:Restaurant_ambience.ogg",
+      "changes": "원본 녹음. 음량 조절·반복 경계 교차 페이드."
+    },
+    "wind": {
+      "file": "wind.mp3",
+      "title": "Wind in trees 1.mp3",
+      "author": "alppdcjr12",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://freesound.org/people/alppdcjr12/sounds/662575/",
+      "changes": "공개 HQ 미리듣기 녹음. 음량 조절·반복 경계 교차 페이드."
+    },
+    "fan": {
+      "file": "fan.mp3",
+      "title": "Ambient Noise - Fan",
+      "author": "Baconation",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://freesound.org/people/Baconation/sounds/592445/",
+      "changes": "실제 선풍기 녹음의 공개 HQ 미리듣기. 음량 조절·반복 경계 교차 페이드."
+    },
+    "steps": {
+      "file": "steps.mp3",
+      "title": "Footsteps Concrete",
+      "author": "LewisEmmott5",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://freesound.org/people/LewisEmmott5/sounds/732571/",
+      "changes": "공개 HQ 미리듣기 녹음. 뜰의 배경 발걸음으로 음량 조절·반복 경계 교차 페이드."
+    }
+  },
+  "assignments": [
+    {
+      "place": "네온 상업 골목",
+      "preset": "night",
+      "evidence": "네온 간판·OPEN 표지·조명 간판"
+    },
+    {
+      "place": "밤의 유흥·모임 골목",
+      "preset": "night",
+      "evidence": "미러볼·파티 포스터·바 조명"
+    },
+    {
+      "place": "정원이 있는 주택가",
+      "preset": "garden",
+      "evidence": "장식 철문·화분·담쟁이 창문"
+    },
+    {
+      "place": "조용한 담장 주거지",
+      "preset": "residential",
+      "evidence": "담쟁이 벽·목재 양문·발코니·창문"
+    },
+    {
+      "place": "안내문이 쌓인 생활 골목",
+      "preset": "street",
+      "evidence": "주거 경고판·주소 표지·포스터"
+    },
+    {
+      "place": "작은 가게와 빈티지 상점",
+      "preset": "market",
+      "evidence": "가죽 가게 진열창·옷걸이·선반·목재 가구"
+    },
+    {
+      "place": "설비와 주택 뒤편 골목",
+      "preset": "utility",
+      "evidence": "배관·실외기·계량기·금속 셔터"
+    },
+    {
+      "place": "사원 주변 석조 뜰",
+      "preset": "stone",
+      "evidence": "모스크 석조 아치·돌기둥·석재 조형물"
+    },
+    {
+      "place": "서울중앙성원 접근길",
+      "preset": "mosque",
+      "evidence": "서울중앙성원 간판·대문·가로등"
+    },
+    {
+      "place": "식당과 카페의 골목",
+      "preset": "cafe",
+      "evidence": "메뉴판·식탁·병·유리잔"
+    }
+  ]
+}
