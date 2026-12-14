@@ -1,6 +1,6 @@
-import {landingWallSegments} from './stair-boundaries.mjs?v=joined-stairs-2';
-import {buildPilotEnvelope} from './pilot-envelope.mjs?v=joined-stairs-2';
-import {buildCurvedStair} from './compact-architecture.mjs?v=joined-stairs-2';
+import {landingWallSegments} from './stair-boundaries.mjs?v=joined-stairs-3';
+import {buildPilotEnvelope} from './pilot-envelope.mjs?v=joined-stairs-3';
+import {buildCurvedStair} from './compact-architecture.mjs?v=joined-stairs-3';
 export function buildPilot(o){
  const {THREE,plan,world,maps,box,panel,makeGeo,makeMat,registerPlatform,registerStair,registerNote,contactShadow,derived,getTexture}=o;
  const s=plan.pilot,L=plan.layout,assets=plan.curated,interactive=[],texts=[],leaves=[],lights=[];

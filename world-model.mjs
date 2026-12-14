@@ -1,5 +1,5 @@
-import {isPilot,pilotPlan} from './pilot-designs.mjs?v=joined-stairs-2';
-import {makeTerrain,placeDoors,route}from './terrain.mjs?v=joined-stairs-2';
+import {isPilot,pilotPlan} from './pilot-designs.mjs?v=joined-stairs-3';
+import {makeTerrain,placeDoors,route}from './terrain.mjs?v=joined-stairs-3';
 import {PROFILES,ownership}from './profiles.mjs?v=compact-tunnels-3';
 import {seeded}from './random.mjs?v=compact-tunnels-3';
 import {storyProps}from './narrative.mjs?v=compact-tunnels-3';

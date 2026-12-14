@@ -1,5 +1,5 @@
-import {stairSections,landingWallSegments} from './stair-boundaries.mjs?v=joined-stairs-2';
-import {pointOnEdge,edgeWidth} from './stair-path.mjs?v=joined-stairs-2';
+import {stairSections,landingWallSegments} from './stair-boundaries.mjs?v=joined-stairs-3';
+import {pointOnEdge,edgeWidth} from './stair-path.mjs?v=joined-stairs-3';
 // Continuous photographic surfaces carry the structure; cutouts retain their contours on top.
 export function buildPilotEnvelope({THREE,plan,world,maps,box,panel,makeGeo,makeMat,getTexture}){
  const s=plan.pilot,L=plan.layout,A=plan.curated;
@@ -20,7 +20,7 @@ export function buildPilotEnvelope({THREE,plan,world,maps,box,panel,makeGeo,make
    for(let i=1;i<sections.length;i++){
     const a=sections[i-1],b=sections[i],bottom=a.p.y+.006;
     for(const side of ['left','right']){
-     const A=a[side],B=b[side],h=side===(e.id%2?'left':'right')?3.35:1.15;
+     const A=a[side],B=b[side],h=side===(e.id%2?'left':'right')?3.4:1.15;
      // Continuous cheeks close the underside; inner faces share the tread edge without an offset.
      collect(shell,[A.x,-.4,A.z],[B.x,-.4,B.z],[B.x,bottom+h,B.z],[A.x,bottom+h,A.z],a.q*e.track.length,b.q*e.track.length);
      if(i%8===4){const yaw=Math.atan2(-(B.z-A.z),B.x-A.x),x=(A.x+B.x)/2,z=(A.z+B.z)/2;
@@ -34,7 +34,7 @@ export function buildPilotEnvelope({THREE,plan,world,maps,box,panel,makeGeo,make
   for(const n of L.nodes){
    for(const segment of landingWallSegments(L,n,plan.doors)){
     const a=segment.a,b=segment.b;
-    collect(shell,[a.x,-.4,a.z],[b.x,-.4,b.z],[b.x,n.y+3.35,b.z],[a.x,n.y+3.35,a.z],0,segment.w);
+    collect(shell,[a.x,-.4,a.z],[b.x,-.4,b.z],[b.x,n.y+3.4,b.z],[a.x,n.y+3.4,a.z],0,segment.w);
    }
    collect(ceiling,[n.x-n.w/2,n.y+3.4,n.z-n.d/2],[n.x+n.w/2,n.y+3.4,n.z-n.d/2],[n.x+n.w/2,n.y+3.4,n.z+n.d/2],[n.x-n.w/2,n.y+3.4,n.z+n.d/2]);
   }
