@@ -1,4 +1,4 @@
-import {buildCourtyardFabric} from './courtyard-fabric.mjs?v=photomontage-1';
+import {buildCourtyardFabric} from './courtyard-fabric.mjs?v=photomontage-2';
 import {buildCurvedStair} from './compact-architecture.mjs?v=junctions-1';
 import {stairSections} from './stair-path.mjs?v=junctions-1';
 export function buildCourtyard(o){

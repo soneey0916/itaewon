@@ -44,6 +44,10 @@ export function buildCourtyardFabric({THREE,plan,world,box,panel,makeGeo,makeMat
   const z=-4-i*3.4,y=-10.9;brickGeometry(.35,5,1,-2.7,y+2.5,z);brickGeometry(.35,5,1,3.3,y+2.5,z);brickGeometry(6.4,.3,1,.3,y+5,z);
   photo(find('014-aged-wood-double-door'),.3,y,-16.8,2.6,4.8,0,world,'#879e9c');
  }
+ // A full photographed shop facade rises from the back bridge, tilts across the void,
+ // and becomes the underside of the inverted neighbourhood.
+ quad([[0,3.4,-8.7],[7,4.7,-8.7],[5.5,14,-6],[-1.5,14.8,-6]],masonry,'#cdc3ad');
+ quad([[-1.5,14.8,-6],[5.5,14,-6],[5.5,20,-10],[-5.5,20,-10]],ivy,'#b7c0ad');
  // Folded wall-to-ceiling ribbon. The same facade crosses normal, sloped and inverted planes.
  quad([[-4.5,13.2,-6.5],[2.5,13.2,-6.5],[5.5,20,-10],[-5.5,20,-10]],masonry,'#bdb9a7');
  quad([[-5.5,20,-10],[5.5,20,-10],[9,22,-17.3],[-9,22,-17.3]],ivy,'#a6b4a5');
