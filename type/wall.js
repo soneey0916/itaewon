@@ -119,7 +119,7 @@ const wall = (() => {
     }
     ctx.globalAlpha = 1-fade*.56;
     ctx.filter = 'saturate(' + (1-fade*.87) + ') contrast(' + (1-fade*.35) + ')';
-    if (!paper) ctx.globalCompositeOperation = 'multiply';
+    ctx.globalCompositeOperation = p.finish === 'ink' ? 'multiply' : 'source-over';
     ctx.drawImage(artwork,-w/2,-h/2,w,h);
     ctx.filter = 'none';
     ctx.globalAlpha = 1;
@@ -257,7 +257,7 @@ const wall = (() => {
     for(const item of items){
       const id='glyph-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);
       snapshots[id]={image:item.image,width:item.image.width,height:item.image.height,paper:'#eee9dc'};
-      state.placements.push({id,snapshot:id,label:item.label,seed:Math.random()*1000,x:canvas.width/2+(item.x-cx)*factor,y:canvas.height/2+(item.y-cy)*factor,scale:100,baseScale:factor,angle:0,finish:'ink',effects:freshEffects()});state.selected=id;
+      state.placements.push({id,snapshot:id,label:item.label,seed:Math.random()*1000,x:canvas.width/2+(item.x-cx)*factor,y:canvas.height/2+(item.y-cy)*factor,scale:100,baseScale:factor,angle:0,finish:'sticker',effects:freshEffects()});state.selected=id;
     }
     sync();changed();
   }
@@ -351,7 +351,7 @@ const wall = (() => {
       image.src=entry.data;
       snapshots[id]={...entry,image};
     }
-    state={surface:saved.surface,placements:saved.placements.filter(p=>snapshots[p.snapshot]),selected:saved.selected};
+    state={surface:saved.surface,placements:saved.placements.filter(p=>snapshots[p.snapshot]).map(p=>p.label && p.finish==='ink'?{...p,finish:'sticker'}:p),selected:saved.selected};
     sync();
   }
   sync();
