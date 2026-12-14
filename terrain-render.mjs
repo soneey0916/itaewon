@@ -1,5 +1,8 @@
+import {buildPilot} from './pilot-render.mjs?v=pilots-1';
 import {buildCurvedStair,buildPhotoArchitecture,roomRule}from './compact-architecture.mjs?v=desktop-space-1';
-export function buildTerrainWorld({THREE,plan,world,box,panel,maps,registerStair,animations,makeGeo,makeMat,registerNote,registerPlatform,getTexture,registerStructure}){
+export function buildTerrainWorld(options){
+ if(options.plan.pilot!==undefined)return buildPilot(options);
+ const {THREE,plan,world,box,panel,maps,registerStair,animations,makeGeo,makeMat,registerNote,registerPlatform,getTexture,registerStructure}=options;
  const L=plan.layout,rule=roomRule(plan);
  if(L.floorRect){const r=L.floorRect;registerPlatform(box(r.x1-r.x0,.55,r.z1-r.z0,(r.x0+r.x1)/2,-.275,(r.z0+r.z1)/2,maps.tile,'#ded6c5'),{id:0})}
  for(const n of L.floorRect?[]:L.nodes)registerPlatform(box(n.w,.55,n.d,n.x,n.y-.275,n.z,maps.tile,'#ded6c5'),n);
