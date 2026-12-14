@@ -60,7 +60,7 @@ canvas{display:block;width:100%;height:auto;background:white}
 .letter{font: .8rem ui-monospace,monospace;color:var(--muted)}
 @media(max-width:750px){.workspace{grid-template-columns:1fr}header{align-items:start;flex-direction:column}.grid{grid-template-columns:repeat(auto-fit,minmax(62px,1fr))}}
 </style>
-<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="studio.css?v=composition-drag-3">
 <div class="site-navigation"><a href="../" class="site-home">ITAEWON <span>/ PHOTOGRAPHIC ARCHIVE</span></a><nav aria-label="프로젝트 탐색"><a href="../space/">SPACE</a><a href="./" aria-current="page">TYPE</a></nav></div><main>
 <header class="masthead">
 <h1>ITAEWON<br>DINGBATS</h1>
@@ -73,7 +73,7 @@ canvas{display:block;width:100%;height:auto;background:white}
 <aside class="library"><fieldset><legend>딩벳 라이브러리</legend><div class="sets" id="sets"></div><small id="setNote"></small></fieldset><div id="grid" class="grid" aria-label="글리프 · 클릭해서 입력"></div></aside>
 <section class="proof" aria-labelledby="proof-label">
 <div class="panel-heading"><h2 id="proof-label">조합 캔버스</h2><button type="button" id="sendWall" disabled>Send to Itaewon Wall</button></div>
-<div class="composition-frame"><canvas id="canvas" width="1200" height="410" role="img" aria-label="딩벳 미리보기"></canvas><div class="glyph-outline" id="glyphOutline" hidden></div></div>
+<p class="composition-help">글리프를 드래그해 이동 · ↗ 크기 · ↻ 회전 <button id="resetGlyphTransform" type="button" disabled>선택 글리프 배치 초기화</button></p><div class="composition-frame"><canvas id="canvas" width="1200" height="410" role="img" aria-label="딩벳 미리보기"></canvas><div class="glyph-outline" id="glyphOutline" hidden><button id="compositionRotate" class="transform-handle rotate-handle" aria-label="선택 글리프 회전" title="드래그해서 회전">↻</button><button id="compositionScale" class="transform-handle scale-handle" aria-label="선택 글리프 크기" title="드래그해서 크기 변경">↗</button></div></div>
 <p id="status" role="status">폰트 불러오는 중</p>
 </section>
 <section class="controls" aria-label="폰트 설정">
@@ -293,7 +293,7 @@ function render() {
   const torn = Number(options.torn.value) / 100;
   const maxScale = Math.max(1, ...glyphStyles.map(style => style?.scale ?? 1));
   const turned = glyphStyles.some(style => style?.rotation);
-  const paddingFactor = scatter * .78 + wet * .14 + (maxScale - 1) * .52 + (turned ? .16 : 0);
+  const paddingFactor = scatter * .78 + wet * .14 + .35;
   const pad = Math.ceil(48 + px * paddingFactor);
   const sideInset = Math.ceil(Math.abs(shear) * px * .45);
   const leftEdge = pad + sideInset;
@@ -353,8 +353,8 @@ function render() {
       const vertical = scatter > .28 && randomAt(index, 4) < scatter * .22;
       const color = style.ink || (colors ? colors[Math.floor(randomAt(index, 8) * colors.length)] : options.ink.value);
       ctx.save();
-      const x = glyph.left + width / 2 + offsetX + indent;
-      const y = centerY + offsetY;
+      const x = glyph.left + width / 2 + offsetX + indent + (style.offsetX || 0);
+      const y = centerY + offsetY + (style.offsetY || 0);
       const rotation = tilt + (style.rotation || 0) * Math.PI / 180 + (vertical ? Math.PI / 2 * (index % 2 ? 1 : -1) : 0);
       ctx.translate(x, y);
       ctx.rotate(rotation);
@@ -490,6 +490,6 @@ Promise.all(sets.map(set => document.fonts.load('150px ' + set.family, set.keys)
 }
 </script>
 <script src="wall-textures.js"></script>
-<script src="wall.js?v=glyph-edit-2"></script>
-<script src="studio.js?v=glyph-edit-2"></script>
+<script src="wall.js?v=composition-drag-3"></script>
+<script src="studio.js?v=composition-drag-3"></script>
 </html>

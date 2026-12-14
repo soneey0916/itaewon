@@ -47,6 +47,7 @@
     const region=regions[0];
     const outline=get('glyphOutline');
     get('glyphControls').disabled=!region;
+    get('resetGlyphTransform').disabled=!region;
     outline.hidden=!region;
     if(!region){get('glyphName').textContent='';return;}
     outline.style.left=region.left/canvas.width*100+'%';
@@ -75,19 +76,53 @@
   get('glyphInk').addEventListener('input',()=>editGlyph('ink',get('glyphInk').value));
   get('glyphInkReset').onclick=()=>editGlyph('ink',null);
   get('glyphFront').onclick=()=>editGlyph('layer',++topLayer);
-  canvas.addEventListener('pointerdown',event=>{
+  let gesture=null;
+  const frame=canvas.parentElement;
+  function canvasPoint(event){
     const rect=canvas.getBoundingClientRect();
-    const x=(event.clientX-rect.left)*canvas.width/rect.width;
-    const y=(event.clientY-rect.top)*canvas.height/rect.height;
-    const hit=[...glyphRegions].reverse().find(region=>{
-      const dx=x-region.x,dy=y-region.y;
+    return {x:(event.clientX-rect.left)*canvas.width/rect.width,y:(event.clientY-rect.top)*canvas.height/rect.height};
+  }
+  frame.addEventListener('pointerdown',event=>{
+    if(event.button!==0) return;
+    const at=canvasPoint(event);
+    const mode=event.target.closest('#compositionScale')?'scale':event.target.closest('#compositionRotate')?'rotate':'move';
+    const hit=mode==='move'?[...glyphRegions].reverse().find(region=>{
+      const dx=at.x-region.x,dy=at.y-region.y;
       const sin=Math.sin(region.rotation),cos=Math.cos(region.rotation);
       return Math.abs(dx*cos+dy*sin)<=region.halfWidth && Math.abs(-dx*sin+dy*cos)<=region.halfHeight;
-    });
+    }):glyphRegions.find(r=>r.sourceIndex===selectedGlyph);
     selectedGlyph=hit?.sourceIndex ?? -1;
-    if(hit) input.setSelectionRange(selectedGlyph,selectedGlyph+1);
+    if(hit){
+      input.setSelectionRange(selectedGlyph,selectedGlyph+1);
+      const style=glyphStyles[selectedGlyph] || {};
+      gesture={mode,index:selectedGlyph,x:at.x,y:at.y,cx:hit.x,cy:hit.y,offsetX:style.offsetX || 0,offsetY:style.offsetY || 0,scale:style.scale ?? 1,rotation:style.rotation || 0,distance:Math.hypot(at.x-hit.x,at.y-hit.y),angle:Math.atan2(at.y-hit.y,at.x-hit.x)};
+      frame.setPointerCapture(event.pointerId);event.preventDefault();
+      frame.classList.add('is-dragging');
+    }
     showGlyph();
   });
+  frame.addEventListener('pointermove',event=>{
+    if(!gesture) return;
+    const g=gesture,at=canvasPoint(event);
+    const style=glyphStyles[g.index] ||= {};
+    if(g.mode==='move'){
+      style.offsetX=g.offsetX+at.x-g.x;style.offsetY=g.offsetY+at.y-g.y;
+    }else if(g.mode==='scale'){
+      style.scale=Math.max(.2,Math.min(3,g.scale*Math.hypot(at.x-g.cx,at.y-g.cy)/Math.max(1,g.distance)));
+    }else{
+      let angle=g.rotation+(Math.atan2(at.y-g.cy,at.x-g.cx)-g.angle)*180/Math.PI;
+      if(event.shiftKey) angle=Math.round(angle/15)*15;
+      style.rotation=((angle+540)%360)-180;
+    }
+    render();event.preventDefault();
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture']) frame.addEventListener(type,()=>{
+    if(!gesture) return;gesture=null;frame.classList.remove('is-dragging');scheduleSave();
+  });
+  get('resetGlyphTransform').onclick=()=>{
+    if(selectedGlyph<0) return;
+    Object.assign(glyphStyles[selectedGlyph] ||= {},{offsetX:0,offsetY:0,scale:1,rotation:0});render();
+  };
   input.addEventListener('select',()=>{
     const index=input.selectionStart;
     if(input.selectionEnd-index===1 && /[a-z]/i.test(input.value[index] || '')){
