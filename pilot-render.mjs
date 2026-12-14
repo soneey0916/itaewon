@@ -13,7 +13,7 @@ export function buildPilot(o){
  };
  const glow=(color,x,y,z,power=3)=>{const l=new THREE.PointLight(color,power,12,2);l.position.set(x,y,z);world.add(l);lights.push(l);return l};
  const floorColor=s===0?'#e4d3b4':s===1?'#8b9aa7':'#d3c3a4';
- if(L.floorRect){const r=L.floorRect;registerPlatform(box(r.x1-r.x0,.45,r.z1-r.z0,(r.x0+r.x1)/2,-.225,(r.z0+r.z1)/2,s===2?maps.brick:maps.tile,floorColor),{id:0})}
+ if(L.floorRect){const r=L.floorRect;registerPlatform(box(r.x1-r.x0,.45,r.z1-r.z0,(r.x0+r.x1)/2,-.225,(r.z0+r.z1)/2,maps.tile,floorColor),{id:0})}
  else{for(const n of L.nodes)registerPlatform(box(n.w,.35,n.d,n.x,n.y-.175,n.z,maps.wood,floorColor),n);for(const e of L.edges)registerStair(buildCurvedStair({THREE,edge:e,world,box,maps}),e)}
  let reflectionScene,reflectionCamera,target,reflectionPlane,hiddenDoor;
  if(s===0){

@@ -1,4 +1,4 @@
-import {buildPilot} from './pilot-render.mjs?v=pilots-2';
+import {buildPilot} from './pilot-render.mjs?v=pilots-3';
 import {buildCurvedStair,buildPhotoArchitecture,roomRule}from './compact-architecture.mjs?v=desktop-space-1';
 export function buildTerrainWorld(options){
  if(options.plan.pilot!==undefined)return buildPilot(options);
