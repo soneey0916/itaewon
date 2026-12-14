@@ -1,4 +1,4 @@
-import {isPilot,pilotPlan} from './pilot-designs.mjs?v=envelopes-2';
+import {isPilot,pilotPlan} from './pilot-designs.mjs?v=envelopes-3';
 import {makeTerrain,placeDoors,route}from './terrain.mjs?v=desktop-space-1';
 import {PROFILES,ownership}from './profiles.mjs?v=compact-tunnels-3';
 import {seeded}from './random.mjs?v=compact-tunnels-3';

@@ -1,13 +1,13 @@
-import {pilotWalk} from './pilot-designs.mjs?v=envelopes-2';
+import {pilotWalk} from './pilot-designs.mjs?v=envelopes-3';
 import {mountIndex,recordVisit} from './exhibition-index.mjs?v=desktop-space-1';
 import {AREAS,spaceSpec} from './area-spaces.mjs?v=desktop-space-1';
 import {DistrictAmbience,AMBIENCES,DISTRICT_ASSIGNMENTS} from './district-audio.mjs?v=field-recordings-1';
 import {BLUE_BACKGROUND,SPACE_RULES}from './compact-architecture.mjs?v=desktop-space-1';
 import {doorPassage} from './door-passage.mjs?v=desktop-space-1';
 import * as THREE from './vendor/three.module.js';
-import {STORIES,normalizeState,makePlan} from './world-model.mjs?v=envelopes-2';
-import {supportAt,moveOnTerrain,walkRoute} from './terrain.mjs?v=envelopes-2';
-import {buildTerrainWorld} from './terrain-render.mjs?v=envelopes-2';
+import {STORIES,normalizeState,makePlan} from './world-model.mjs?v=envelopes-3';
+import {supportAt,moveOnTerrain,walkRoute} from './terrain.mjs?v=envelopes-3';
+import {buildTerrainWorld} from './terrain-render.mjs?v=envelopes-3';
 import {Foley} from './foley.mjs?v=desktop-space-1';
 import {buildMystery} from './mystery.mjs?v=desktop-space-1';
 import {evidenceMemory as objectMemory} from './plot.mjs?v=desktop-space-1';
@@ -54,7 +54,7 @@ async function loadWorld(next,{push=false}={}){const token=++loadToken;busy=true
  const keep=new Set(unique.map(a=>a.id));for(const [id,entry]of textureCache)if(!keep.has(id)){if(entry.resolved)entry.resolved.dispose();textureCache.delete(id)}
  if(push)updateUrl(true);else updateUrl(false);ready=true;busy=false;recordVisit(state);if(started)ambience.enter(state.story);syncEnvironment();canvas.setAttribute('aria-label','좌우 드래그로 둘러보는 이태원 1인칭 공간');$('start').disabled=false;setProgress(`${unique.length}개의 사진 조각이 준비됐어요`);$('collection').textContent=`반응한 조각 ${reacted.size}`;
 }
-function updateUrl(push){const u=new URL(location.href);u.search='';u.searchParams.set('story',state.story);u.searchParams.set('room',state.room);u.searchParams.set('seed',state.seed);u.searchParams.set('v','envelopes-2');if(push)history.pushState(state,'',u);else history.replaceState(state,'',u)}
+function updateUrl(push){const u=new URL(location.href);u.search='';u.searchParams.set('story',state.story);u.searchParams.set('room',state.room);u.searchParams.set('seed',state.seed);u.searchParams.set('v','envelopes-3');if(push)history.pushState(state,'',u);else history.replaceState(state,'',u)}
 function pick(event){const r=canvas.getBoundingClientRect();mouse.set((event.clientX-r.left)/r.width*2-1,-(event.clientY-r.top)/r.height*2+1);raycaster.setFromCamera(mouse,camera);for(const hit of raycaster.intersectObjects(interactables,false)){const m=hit.object;if(hit.distance>28)continue;if(hit.uv&&m.material.map?.image){try{const image=m.material.map.image;if(!m.userData.alphaMask){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(image,0,0,64,64);m.userData.alphaMask=g.getImageData(0,0,64,64).data}const x=Math.max(0,Math.min(63,Math.floor(hit.uv.x*64))),y=Math.max(0,Math.min(63,Math.floor((1-hit.uv.y)*64)));if(m.userData.alphaMask[(y*64+x)*4+3]<45)continue}catch{}}return m}return null}
 function react(mesh){const d=mesh.userData;if(d.kind==='door'){enterDoor(mesh);return}if(d.kind==='stairs'){enterStair(mesh);return}const sound=audio.touch(d.asset);if(d.note)revealNote(d.note,sound);else revealObject(d.asset,sound);const pilotHandled=pilotRuntime?.react(mesh);reacted.add(d.asset.id);$('collection').textContent=`반응한 조각 ${reacted.size}`;if(d.structure||pilotHandled)return;if(d.kind==='light'){d.lit=!d.lit;mesh.material.color.set(d.lit?'#ffffff':'#4c565d');if(d.light)d.light.intensity=d.lit?1.7:0;if(!d.note)notify(`${d.asset.label} · ${SOUND_NAMES[sound]}`)}else{d.reacting=performance.now();if(!animations.includes(mesh))animations.push(mesh);if(!d.note)notify(`${d.asset.label} · ${SOUND_NAMES[sound]}`)}}
 function beginWalk(node,endpoint,door=null){if(busy||!ready)return;const from={x:camera.position.x,y:feetHeight,z:camera.position.z},points=plan.layout.floorRect&&endpoint?pilotWalk(plan.layout,from,{...endpoint,y:0}):walkRoute(plan.layout,from,node,endpoint);if(!points.length)return;const cumulative=[0];for(let i=1;i<points.length;i++)cumulative.push(cumulative.at(-1)+Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y,points[i].z-points[i-1].z));busy=true;pressed.clear();motion={points,cumulative,total:cumulative.at(-1),start:performance.now(),duration:Math.max(900,Math.min(16000,cumulative.at(-1)/3.5*1000)),door}}

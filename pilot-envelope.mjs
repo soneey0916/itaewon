@@ -8,6 +8,9 @@ export function buildPilotEnvelope({THREE,plan,world,maps,box,panel,makeGeo,make
  const roof=(x,y,z,w,d,map,color='#ffffff')=>face([[x-w/2,y,z+d/2],[x+w/2,y,z+d/2],[x+w/2,y,z-d/2],[x-w/2,y,z-d/2]],map,color);
  const signMap=getTexture(s===0?A[1]:s===1?A[1]:A[4]);
  if(s===0){
+  // A common lower court anchors the stair shaft and its photographic fins.
+  box(16,.8,34,0,-.8,-6,maps.brick,'#a99888');
+  for(const side of [-1,1]){for(const z of [6,0,-7,-14,-20]){wall(side*7.5,-.4,z,4.7,14,Math.PI/2,maps.facade,'#9d8a89');photograph(A[4],side*7.46,0,z,4.5,13.2,Math.PI/2);}}
   for(const e of L.edges){
    const count=Math.ceil(e.track.length/1.15),stations=[];
    for(let i=0;i<=count;i++){const t=i/count,p=pointOnEdge(e,t),before=pointOnEdge(e,Math.max(0,t-.01)),after=pointOnEdge(e,Math.min(1,t+.01)),yaw=Math.atan2(after.x-before.x,after.z-before.z),w=edgeWidth(e,t)/2+.16;stations.push({p,yaw,w});}

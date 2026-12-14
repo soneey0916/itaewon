@@ -1,4 +1,4 @@
-import {buildPilotEnvelope} from './pilot-envelope.mjs?v=envelopes-2';
+import {buildPilotEnvelope} from './pilot-envelope.mjs?v=envelopes-3';
 import {buildCurvedStair} from './compact-architecture.mjs?v=desktop-space-1';
 export function buildPilot(o){
  const {THREE,plan,world,maps,box,panel,makeGeo,makeMat,registerPlatform,registerStair,registerNote,contactShadow,derived,getTexture}=o;
