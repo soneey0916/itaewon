@@ -1,4 +1,5 @@
 import {landingJunctions,junctionContains} from './landing-junctions.mjs?v=junctions-1';
+import {districtDLayout} from './district-d-layouts.mjs?v=d-three-plans-1';
 import {spaceSpec}from './area-spaces.mjs?v=desktop-space-1';
 import {makeStairPath,sampleStair,pointOnEdge} from './stair-path.mjs?v=junctions-1';
 export {pointOnEdge,edgeWidth,edgeHeight} from './stair-path.mjs?v=junctions-1';
@@ -6,6 +7,7 @@ import {seeded} from './random.mjs?v=desktop-space-1';
 export const FORMS=['돌의 원형 극장','반사광 무도장','안쪽으로 이어지는 가게','네온 협곡','돛의 군도','시각의 수직 탑','공중 정원','배관 우물','접힌 편지 방','긴 식탁 회랑'];
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 export function makeTerrain(state){
+ const authored=districtDLayout(state);if(authored)return authored;
  const rand=seeded(`terrain:${state.seed}:${state.story}:${state.room}`),spec=spaceSpec(state),kind=spec.kind,raw=[],links=[];
  const node=(x,y,z,w=6.2,d=6.2)=>{raw.push({id:raw.length,x,y,z,w,d});return raw.length-1},link=(a,b)=>links.push([a,b]);
  if(kind===0){node(0,0,0,12,12);for(const p of [[-14,1.2,0],[14,2,0],[0,3,-14],[0,1.6,14],[-26,2.4,0],[26,3.2,0],[0,4.4,-26],[0,2.8,26]])node(...p,7,7);[[0,1],[0,2],[0,3],[0,4],[1,5],[2,6],[3,7],[4,8]].forEach(x=>link(...x))}
@@ -49,4 +51,4 @@ export function walkRoute(layout,from,goal,endpoint=null){
  if(endpoint)points.push({...endpoint});return points.filter((p,i)=>!i||distance(p,points[i-1])>.03);
 }
 
-export function placeDoors(layout,state,count){const rand=seeded(`doors:${state.seed}:${state.story}:${state.room}`),available=layout.nodes.slice(1).sort((a,b)=>b.y-a.y);const selected=layout.kind===2&&count>=3?[layout.nodes[0]]:[];while(selected.length<count&&available.length){const index=selected.length<=1?0:Math.floor(rand()*available.length);selected.push(available.splice(index,1)[0])}return selected.map(n=>{if(layout.kind===2&&n.id===0)return{node:0,x:n.x-3.2,y:n.y,z:n.z-6.7,yaw:Math.atan2(3.2,6.7)};const edge=layout.edges.find(e=>e.a===n.id||e.b===n.id),other=layout.nodes[edge.a===n.id?edge.b:edge.a],angle=Math.atan2((layout.kind===2?layout.nodes[0]:other).x-n.x,(layout.kind===2?layout.nodes[0]:other).z-n.z),dx=Math.sin(angle),dz=Math.cos(angle);return{node:n.id,x:n.x-dx*1.05,y:n.y,z:n.z-dz*1.05,yaw:angle}})}
+export function placeDoors(layout,state,count){const rand=seeded(`doors:${state.seed}:${state.story}:${state.room}`),available=(layout.authoredD?[layout.nodes[layout.authoredD==='forum'?4:layout.authoredD==='labyrinth'?6:8],layout.nodes[0]]:layout.nodes.slice(1).sort((a,b)=>b.y-a.y));const selected=layout.kind===2&&count>=3?[layout.nodes[0]]:[];while(selected.length<count&&available.length){const index=selected.length<=1?0:Math.floor(rand()*available.length);selected.push(available.splice(index,1)[0])}return selected.map(n=>{if(layout.kind===2&&n.id===0)return{node:0,x:n.x-3.2,y:n.y,z:n.z-6.7,yaw:Math.atan2(3.2,6.7)};const edge=layout.edges.find(e=>e.a===n.id||e.b===n.id),other=layout.nodes[edge.a===n.id?edge.b:edge.a],angle=Math.atan2((layout.kind===2?layout.nodes[0]:other).x-n.x,(layout.kind===2?layout.nodes[0]:other).z-n.z),dx=Math.sin(angle),dz=Math.cos(angle);return{node:n.id,x:n.x-dx*1.05,y:n.y,z:n.z-dz*1.05,yaw:angle}})}

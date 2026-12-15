@@ -1,10 +1,12 @@
-import {buildCourtyard} from './courtyard-render.mjs?v=spatial-grammars-1';
+import {buildCourtyard} from './courtyard-render.mjs?v=d-three-plans-1';
+import {buildDistrictD} from './district-d-render.mjs?v=d-three-plans-1';
 import {landingWallSegments} from './stair-boundaries.mjs?v=junctions-1';
 import {buildLandingJunctions} from './landing-junctions.mjs?v=junctions-1';
 import {buildPilot} from './pilot-render.mjs?v=junctions-1';
-import {buildCurvedStair,buildPhotoArchitecture,roomRule}from './compact-architecture.mjs?v=spatial-grammars-1';
+import {buildCurvedStair,buildPhotoArchitecture,roomRule}from './compact-architecture.mjs?v=d-three-plans-1';
 export function buildTerrainWorld(options){
  buildLandingJunctions(options);
+ if(options.plan.layout.authoredD)return buildDistrictD(options);
  if(options.plan.courtyard)return buildCourtyard({...options,landingWallSegments});
  if(options.plan.pilot!==undefined)return buildPilot(options);
  const {THREE,plan,world,box,panel,maps,registerStair,animations,makeGeo,makeMat,registerNote,registerPlatform,getTexture,registerStructure}=options;
