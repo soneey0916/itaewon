@@ -24,6 +24,7 @@ export function connectDoors(plan){
   const n=L.nodes[slot.node],s=landingWallSegments(L,n,[]).filter(s=>s.w>.1).sort((a,b)=>b.w-a.w)[0];
   if(s){slot.x=(s.a.x+s.b.x)/2;slot.z=(s.a.z+s.b.z)/2;slot.yaw=Math.atan2(n.x-slot.x,n.z-slot.z);}
  }
+ if(plan.pilot===2){const slot=slots.find(d=>d.node===1),n=L.nodes[1];if(slot){slot.x=n.x;slot.z=n.z-n.d/2;slot.yaw=0;}}
  plan.doors=targets.map((target,branch)=>({...slots[branch],...target,branch,asset:representativeDoor(target.story,target.room),nonlinear:true}));
  plan.representativeDoor=representativeDoor(plan.state.story,plan.state.room);
  plan.visualNarrative=true;

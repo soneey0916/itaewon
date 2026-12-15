@@ -64,7 +64,7 @@ export function buildPilot(o){
  }
  function apply(){
   active=Object.values(events).filter(Boolean).length;
-  for(let i=0;i<texts.length;i++)texts[i].visible=active>i;
+  for(let i=0;i<texts.length;i++)texts[i].visible=!plan.visualNarrative&&active>i;
   if(s===0)interactive.forEach((m,i)=>m.material.color.set(events[m.userData.pilotAction]?'#ffdc77':'#ffffff'));
   if(s===1)seated=Boolean(events.tertiary);
  }

@@ -1,4 +1,5 @@
-import {connectDoors} from './door-network.mjs?v=door-network-2';
+import {clearDoorApproaches} from './door-clearance.mjs?v=door-depth-run-1';
+import {connectDoors} from './door-network.mjs?v=door-depth-run-1';
 import {isPilot,pilotPlan} from './pilot-designs.mjs?v=door-network-2';
 import {makeTerrain,placeDoors,route}from './terrain.mjs?v=door-network-2';
 import {PROFILES,ownership}from './profiles.mjs?v=compact-tunnels-3';
@@ -17,4 +18,4 @@ function makeLegacyPlan(catalog,state){const s=normalizeState(state),profile=PRO
  return{state:s,profile,layout,doors,walls,stairs,canopies,props,horizon,skyMark,backgroundAssets,ids:[...used],phase:rand()*Math.PI*2};
 }
 
-export function makePlan(catalog,state){return connectDoors(makeLegacyPlan(catalog,state))}
+export function makePlan(catalog,state){const plan=connectDoors(makeLegacyPlan(catalog,state));for(const d of plan.doors){const target=makeLegacyPlan(catalog,{story:d.story,room:d.room,seed:plan.state.seed});d.previewAssets=[target.stairs[0],target.walls[0],target.props.find(p=>/plant|tree|neon|sign|pipe/.test(p.asset.name))?.asset||target.props[0]?.asset].filter(Boolean)}return clearDoorApproaches(plan)}

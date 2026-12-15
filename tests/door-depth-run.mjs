@@ -1,0 +1,3 @@
+import assert from'node:assert/strict';import{silhouetteSpans}from'../door-depth.mjs';import{movementSpeed,footstepInterval}from'../locomotion.mjs';
+const width=10,height=6,a=new Uint8ClampedArray(width*height*4);for(let y=0;y<height;y++){const inset=3-Math.floor(y/2);for(const x of[inset,9-inset])a[(y*width+x)*4+3]=255;}const spans=silhouetteSpans(a,width,height);for(let y=0;y<height;y++){const inset=3-Math.floor(y/2);assert.equal(spans[y][0],inset+1);assert.equal(spans[y][1],8-inset);}
+assert.equal(movementSpeed(true),movementSpeed(false)*2);assert.ok(footstepInterval(true)<footstepInterval(false));console.log('Arch silhouette stays inset; Shift speed is 2x with faster footsteps');

@@ -1,3 +1,5 @@
+import {blocksDoorApproach} from './door-clearance.mjs?v=door-depth-run-1';
+import {landingWallSegments} from './stair-boundaries.mjs?v=junctions-1';
 import {stairSections} from './stair-boundaries.mjs?v=junctions-1';
 import {spaceSpec}from './area-spaces.mjs?v=desktop-space-1';
 import {pointOnEdge,edgeWidth} from './stair-path.mjs?v=junctions-1';
@@ -57,7 +59,7 @@ export function buildPhotoArchitecture({THREE,plan,world,maps,box,panel,makeGeo,
  const block=(key,w,h,d,x,y,z,yaw=0,roll=0)=>{q.setFromEuler(new THREE.Euler(0,yaw,roll,'YXZ'));matrix.compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(w,h,d));batches[key].push(matrix.clone())};
  const all=[...plan.props.map(p=>p.asset),...plan.walls,...plan.canopies,...plan.backgroundAssets,...plan.doors.map(d=>d.asset)];let assets=all.filter(a=>SPACE_RULES[plan.state.story].motif.test(a.name));if(!assets.length)assets=all;assets=[...new Map(assets.map(a=>[a.id,a])).values()].sort((a,b)=>(plan.state.story===5?Number(b.type==='door')-Number(a.type==='door'):0)).slice(0,3);
  const photoBatches=new Map(assets.map(a=>[a.id,{asset:a,matrices:[]}])) ,positions=[],uvs=[],indices=[];
- const photo=(asset,x,y,z,yaw,w,h,roll=0)=>{q.setFromEuler(new THREE.Euler(0,yaw,roll,'YXZ'));matrix.compose(new THREE.Vector3(x+Math.sin(yaw)*.115,y,z+Math.cos(yaw)*.115),q,new THREE.Vector3(w,h,1));photoBatches.get(asset.id).matrices.push(matrix.clone())};
+ const photo=(asset,x,y,z,yaw,w,h,roll=0)=>{if(blocksDoorApproach(plan,x,z,y-h/2,w,h))return;q.setFromEuler(new THREE.Euler(0,yaw,roll,'YXZ'));matrix.compose(new THREE.Vector3(x+Math.sin(yaw)*.115,y,z+Math.cos(yaw)*.115),q,new THREE.Vector3(w,h,1));photoBatches.get(asset.id).matrices.push(matrix.clone())};
  const quad=(a,b,c,d)=>{const k=positions.length/3;for(const p of [a,b,c,d])positions.push(p.x,p.y,p.z);uvs.push(0,0,1,0,1,1,0,1);indices.push(k,k+1,k+2,k,k+2,k+3)};
  const worldPoint=(center,yaw,xy)=>({x:center.x+Math.cos(yaw)*xy[0],y:center.y+xy[1],z:center.z-Math.sin(yaw)*xy[0]});
  for(const edge of rule.flat?[]:L.edges){const count=Math.max(2,Math.ceil(edge.track.length/rule.spacing)),frames=[];
@@ -80,9 +82,13 @@ export function buildPhotoArchitecture({THREE,plan,world,maps,box,panel,makeGeo,
  }
  // Rooms are embedded in a single low foundation, with walls on unused sides.
  for(const n of rule.flat?[]:L.nodes){block('plinth',n.w+.7,.3,n.d+.7,n.x,base-.15,n.z);const exits=L.edges.filter(e=>e.a===n.id||e.b===n.id).map(e=>L.nodes[e.a===n.id?e.b:e.a]).map(b=>Math.atan2(b.x-n.x,b.z-n.z));
-  for(let side=0;side<4;side++){if(['spine','well'].includes(rule.section)&&side!==(n.id%4))continue;if(['arcade','hall','colonnade'].includes(rule.section)&&side%2===n.id%2)continue;const angle=side*Math.PI/2,gap=Math.min(...exits.map(a=>Math.abs(Math.atan2(Math.sin(a-angle),Math.cos(a-angle)))));if(gap<.8)continue;
-   const length=side%2?n.d:n.w,x=n.x+Math.sin(angle)*(side%2?n.w:n.d)/2,z=n.z+Math.cos(angle)*(side%2?n.w:n.d)/2,h=rule.section==='atrium'?rule.height:rule.height*.85;
-   for(let j=0;j<Math.max(2,Math.ceil(length/rule.spacing));j++){const along=(j+.5)/Math.ceil(length/rule.spacing)*length-length/2,asset=assets[(n.id+j)%assets.length];photo(asset,x+Math.cos(angle)*along,n.y+h/2,z-Math.sin(angle)*along,angle+Math.PI,Math.min(1.3,rule.spacing),h*.85)}
+  for(const segment of landingWallSegments(L,n,plan.doors)){
+   const x=(segment.a.x+segment.b.x)/2,z=(segment.a.z+segment.b.z)/2,length=segment.w;
+   const side=Math.abs(z-(n.z+n.d/2))<.01?0:Math.abs(x-(n.x+n.w/2))<.01?1:Math.abs(z-(n.z-n.d/2))<.01?2:3;
+   if(['spine','well'].includes(rule.section)&&side!==(n.id%4))continue;
+   if(['arcade','hall','colonnade'].includes(rule.section)&&side%2===n.id%2)continue;
+   const angle=Math.atan2(-(segment.b.z-segment.a.z),segment.b.x-segment.a.x),h=rule.section==='atrium'?rule.height:rule.height*.85,count=Math.max(1,Math.ceil(length/rule.spacing));
+   for(let j=0;j<count;j++){const t=(j+.5)/count,asset=assets[(n.id+j)%assets.length];photo(asset,segment.a.x+(segment.b.x-segment.a.x)*t,n.y+h/2,segment.a.z+(segment.b.z-segment.a.z)*t,angle,Math.min(1.3,length/count),h*.85)}
    const wall=box(length,h,.16,x,n.y+h/2,z,maps.facade,'#e2d6bf');wall.rotation.y=angle;
   }
  }
