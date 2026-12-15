@@ -2,7 +2,7 @@
 :root{--paper:#eeece5;--ink:#1e1d1a;--muted:#5d5951;--accent:#9c3d2b}
 main{max-width:1740px}
 .masthead{align-items:flex-end}
-.masthead h1{font-size:clamp(2.7rem,6.8vw,6.6rem)}
+.masthead h1{font-family:FieldScan,sans-serif;font-weight:400;font-size:clamp(1.8rem,5.8vw,5.3rem);line-height:1.12;letter-spacing:.035em}
 .mast-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 .mast-actions nav{display:flex}
 .mast-actions button,.panel-heading button{padding:8px 12px;font:700 .78rem/1.3 ui-monospace,monospace;letter-spacing:.025em}
