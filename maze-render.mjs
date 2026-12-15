@@ -8,7 +8,7 @@ export function buildMaze(o){
  const {THREE,plan,world,box,panel,maps,registerPlatform,registerStair,registerNote,makeGeo,makeMat}=o,L=plan.layout,floating=L.floatingDoors,rand=seeded(`floating:${plan.state.seed}:${plan.state.room}`);
  const wallAssets=plan.walls.filter(a=>a.type==='wall');const photos=wallAssets.length?wallAssets:plan.walls;
  const design=materialPlan(plan.state,L),skins=createRoomMaterials(o),wallMatrices={brick:[],board:[],weathered:[],plaster:[]},matrix=new THREE.Matrix4(),quaternion=new THREE.Quaternion();
- const wallHeight=[1.7,1.05,2.8,2.5,1.3,2.1][L.mazeForm],tint=floating?'#d4d1c9':'#bcb7a9';
+ const wallHeight=[4.2,3.8,5.0,4.5,3.6,4.6][L.mazeForm],tint=floating?'#d4d1c9':'#bcb7a9';
  const slab=(w,h,d,x,y,z,map=maps.brick)=>box(w,h,d,x,y,z,map,tint);
  for(const n of L.nodes){const kind=design.node(n),skin=skins[kind];registerPlatform(box(n.w,.24,n.d,n.x,n.y-.12,n.z,kind==='brick'?maps.tile:skin.map,kind==='brick'?tint:skin.color),n);}
  const wallStrip=(a,b,y,h,seed,photograph=true,kind='brick')=>{
