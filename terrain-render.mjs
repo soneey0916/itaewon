@@ -2,8 +2,8 @@ import {buildCourtyard} from './courtyard-render.mjs?v=d-three-plans-2';
 import {buildDistrictD} from './district-d-render.mjs?v=d-three-plans-2';
 import {landingWallSegments} from './stair-boundaries.mjs?v=junctions-1';
 import {buildLandingJunctions} from './landing-junctions.mjs?v=junctions-1';
-import {buildPilot} from './pilot-render.mjs?v=door-depth-run-1';
-import {buildCurvedStair,buildPhotoArchitecture,roomRule}from './compact-architecture.mjs?v=door-depth-run-1';
+import {buildPilot} from './pilot-render.mjs?v=door-depth-run-2';
+import {buildCurvedStair,buildPhotoArchitecture,roomRule}from './compact-architecture.mjs?v=door-depth-run-2';
 export function buildTerrainWorld(options){
  buildLandingJunctions(options);
  if(options.plan.layout.authoredD)return buildDistrictD(options);

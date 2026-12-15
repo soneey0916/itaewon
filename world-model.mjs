@@ -1,5 +1,5 @@
-import {clearDoorApproaches} from './door-clearance.mjs?v=door-depth-run-1';
-import {connectDoors} from './door-network.mjs?v=door-depth-run-1';
+import {clearDoorApproaches} from './door-clearance.mjs?v=door-depth-run-2';
+import {connectDoors} from './door-network.mjs?v=door-depth-run-2';
 import {isPilot,pilotPlan} from './pilot-designs.mjs?v=door-network-2';
 import {makeTerrain,placeDoors,route}from './terrain.mjs?v=door-network-2';
 import {PROFILES,ownership}from './profiles.mjs?v=compact-tunnels-3';

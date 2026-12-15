@@ -1,4 +1,4 @@
-import {motionSpec} from './door-motion.mjs?v=door-depth-run-1';
+import {motionSpec} from './door-motion.mjs?v=door-depth-run-2';
 export const DEPTH_PALETTES=[['#10131e','#2d2338','#82765b'],['#0c1420','#182b39','#697c8b'],['#0c1813','#213a2b','#829274'],['#18140f','#3b3020','#a38c64'],['#101719','#29373a','#8a9694'],['#171318','#302936','#9b8b88']];
 
 // The aperture is intersected with the photograph's filled outer silhouette.
