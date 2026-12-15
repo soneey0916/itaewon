@@ -39,3 +39,5 @@ body.invisible-interface #view,body.invisible-interface.reading-open #view{inset
 .menu-closing #invisible-menu{opacity:0;transition:opacity 240ms ease;pointer-events:none}#invisible-sound-toggle{display:block;margin-top:18px;padding:7px 12px;border:1px solid #fff6;color:#eee;background:transparent}
 .info-visible #hint{visibility:hidden}
 @media(max-width:700px){#edge-menu{display:block}}
+
+.space-area-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.space-area-tabs button{min-width:26px;text-align:center!important}.space-area-tabs [aria-pressed="true"]{border-bottom:1px solid #fff!important}.space-select-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.space-select-grid button{border:1px solid #ffffff45!important;padding:12px 4px;text-align:center!important}.space-select-grid [aria-current]{border-color:#fff!important;background:#ffffff18!important}@media(max-width:650px){.space-select-grid{grid-template-columns:repeat(3,1fr)}}
