@@ -1,0 +1,4 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import{makePlan}from'../world-model.mjs';import{mazeEnclosure}from'../maze-enclosure.mjs';
+const catalog=JSON.parse(fs.readFileSync('catalog.json'));let travel=0,decorative=0;
+for(let story=0;story<10;story++)for(let room=0;room<10;room++){const p=makePlan(catalog,{story,room,seed:'itaewon'});for(const d of [...p.doors,...p.decorativeDoors||[]]){assert(d.wallMounted);if(p.layout.maze){const segments=mazeEnclosure(p.layout,p.layout.nodes[d.node]);assert(segments.some(s=>{const dx=s.b.x-s.a.x,dz=s.b.z-s.a.z,len=Math.hypot(dx,dz);return len>=2.15&&Math.hypot((s.a.x+s.b.x)/2-d.x,(s.a.z+s.b.z)/2-d.z)<1e-6&&Math.abs(dx*Math.sin(d.yaw)+dz*Math.cos(d.yaw))<1e-6}),'door must be flush and perpendicular to a full wall');}else assert(d.needsWallBacking);if(p.doors.includes(d))travel++;else decorative++;}}
+console.log(JSON.stringify({travel,decorative,allDoorsWallAnchored:true}));

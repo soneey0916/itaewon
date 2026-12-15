@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {wallBlocked} from '../wall-collision.mjs';
+import {moveOnTerrain} from '../terrain.mjs';
+import {makePlan} from '../world-model.mjs';
+const L={nodes:[{id:0,x:0,y:0,z:0,w:4,d:4}],edges:[],wallSegments:[{a:{x:1,z:-2},b:{x:1,z:1},y:0,h:4},{a:{x:1,z:1},b:{x:-2,z:1},y:0,h:4}]};
+assert(wallBlocked(L,.85,0,.85));assert(!wallBlocked(L,0,0,0));
+assert.equal(moveOnTerrain(L,{x:0,y:0,z:0},1.2,.8),null,'wall crossing must fail');
+assert.equal(moveOnTerrain(L,{x:0,y:0,z:0},.85,.85),null,'camera must stay out of corner');
+assert(moveOnTerrain(L,{x:0,y:0,z:0},.5,.5));
+const c=JSON.parse(fs.readFileSync('catalog.json')),p=makePlan(c,{story:4,room:0,seed:'itaewon'});
+assert(p.props.length>0);assert(p.props.every(p=>p.wallMounted),'E01 props must be wall composed');assert(p.props.every(item=>item.y>=p.layout.nodes[item.node].y+1));
+console.log(JSON.stringify({cornerClearance:'pass',wallCrossing:'blocked',E01WallMounted:p.props.length}));

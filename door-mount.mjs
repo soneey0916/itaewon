@@ -1,6 +1,7 @@
 // Measure the built wall/photo surfaces across the whole door, not only its
 // centre. Mount the photograph and its depth layer together on the near side.
 export function doorMount(THREE,world,door){
+ if(door.wallMounted){const offset=.16;return{x:door.x+Math.sin(door.yaw)*offset,y:door.y,z:door.z+Math.cos(door.yaw)*offset,offset,samples:[.08]}}
  world.updateMatrixWorld(true);
  // Sprites need a camera to raycast and are never wall surfaces, so measure solid geometry only.
  const targets=[];world.traverse(o=>{if((o.isMesh||o.isInstancedMesh)&&!o.isSprite)targets.push(o)});

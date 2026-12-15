@@ -1,4 +1,6 @@
-import {buildCourtyardFabric} from './courtyard-fabric.mjs?v=courtyard-materials-1';
+import {createRailing} from './photo-railing.mjs?v=connected-rails-local-1';
+import {mazeEnclosure} from './maze-enclosure.mjs?v=sealed-maze-1';
+import {buildCourtyardFabric} from './courtyard-fabric.mjs?v=connected-rails-local-1';
 import {buildCurvedStair} from './compact-architecture.mjs?v=junctions-1';
 import {stairSections} from './stair-path.mjs?v=junctions-1';
 export function buildCourtyard(o){
@@ -6,6 +8,7 @@ export function buildCourtyard(o){
  const find=name=>[...plan.curated,...plan.backgroundAssets].find(a=>a.name===name);
  const brick=find('020-brick-backwall-module'),window=find('015-left-window-module'),rail=find('008-rooftop-metal-railing'),door=find('014-aged-wood-double-door'),pipe=find('035-ac-unit-pipes'),ivy=find('034-ivy-brick-wall-module');
  const crop=(a,r)=>{const image=getTexture(a).image,c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');g.drawImage(image,image.width*r[0],image.height*r[1],image.width*r[2],image.height*r[3],0,0,256,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);derived.push(t);return t};
+ const joinedRail=createRailing({...o,asset:rail});
  const brickMap=crop(brick,[.08,.7,.18,.19]),stoneMap=crop(brick,[.08,.7,.18,.19]);
  // Surface samples come from the supplied photographs, without tinting bricks
  // grey: board-formed concrete, weathered cement, and pale warm render.
@@ -19,15 +22,10 @@ export function buildCourtyard(o){
  for(const n of L.nodes)registerPlatform(slab(n.w,.3,n.d,n.x,n.y-.15,n.z,stoneMap,'#dfd7c8'),n);
  for(const e of L.edges){registerStair(buildCurvedStair({THREE,edge:e,world,box,maps}),e);const S=stairSections(e);
   for(let i=1;i<S.length;i++){const a=S[i-1],b=S[i];for(const side of ['left','right']){const A=a[side],B=b[side];face([[A.x,a.p.y-.1,A.z],[B.x,a.p.y-.1,B.z],[B.x,a.p.y-.35,B.z],[A.x,a.p.y-.35,A.z]],brickMap,'#b2a08c');}}
-  const count=Math.max(1,Math.ceil(e.track.length/2));
-  for(let j=0;j<count;j++){const i=Math.round((j+.5)/count*(S.length-1)),a=S[i],before=S[Math.max(0,i-1)],after=S[Math.min(S.length-1,i+1)],yaw=Math.atan2(after.p.x-before.p.x,after.p.z-before.p.z);
-   for(const side of ['left','right']){const p=a[side];photo(rail,p.x,a.p.y+.06,p.z,Math.min(2.05,e.track.length/count+.04),1.02,yaw+Math.PI/2);}
-  }
+  // Every rail uses the same edge vertices as its stair footprint.
+  for(let i=1;i<S.length;i++)for(const side of ['left','right']){const A=S[i-1],B=S[i];joinedRail({...A[side],y:A.p.y},{...B[side],y:B.p.y},world,e.track.length*(i-1)/(S.length-1));}
  }
- // Perimeter rails leave the two actual stair portals open at every landing.
- const railSegment=(a,b,y)=>{const length=Math.hypot(b.x-a.x,b.z-a.z),count=Math.ceil(length/2.1),yaw=Math.atan2(-(b.z-a.z),b.x-a.x);for(let i=0;i<count;i++){const t=(i+.5)/count;photo(rail,a.x+(b.x-a.x)*t,y+.04,a.z+(b.z-a.z)*t,length/count+.015,1.02,yaw)}};
- const {landingWallSegments}=o;
- for(const n of L.nodes)for(const segment of landingWallSegments(L,n,plan.doors))railSegment(segment.a,segment.b,n.y);
+ for(const n of L.nodes)for(const segment of mazeEnclosure(L,n))joinedRail({...segment.a,y:n.y},{...segment.b,y:n.y});
  // Each transformed fragment includes floors, wall returns, recessed openings and rails.
  const fragment=({x,y,z,w=6,d=8,rx=0,ry=0,rz=0,tint='#ffffff',roof=true})=>{
   const root=new THREE.Group();root.position.set(x,y,z);root.rotation.set(rx,ry,rz,'YXZ');world.add(root);
@@ -50,7 +48,7 @@ export function buildCourtyard(o){
    if(i%2){for(const dx of [-1,1])slab(.075,1.85,.18,xx+dx*(w/count*.42),1.8,-d/2+.25,stoneMap,'#9b9c91',root);}
   }
   for(let j=0;j<Math.max(1,Math.round(d/3));j++)photo(j%2?ivy:brick,-w/2+.135,.02,-d/2+(j+.5)*d/Math.max(1,Math.round(d/3)),3.05,3.65,Math.PI/2,root,tint);
-  const num=Math.ceil(w/2.1);for(let i=0;i<num;i++)photo(rail,-w/2+(i+.5)*w/num,.04,d/2,w/num+.015,1.05,0,root,tint);
+  joinedRail({x:-w/2,y:0,z:d/2},{x:w/2,y:0,z:d/2},root);
   if(roof)slab(w+.3,.23,2.2,0,3.8,-d/2+1,stoneMap,'#c6c0ac',root);
   photo(pipe,-w/2+.2,.25,d/2-1,1,2.8,Math.PI/2,root,tint);
   return root;
@@ -80,7 +78,7 @@ export function buildCourtyard(o){
  fragment({x:1,y:19,z:-31,w:10,d:8,rz:Math.PI,tint:'#9cabb7'});
  // Upper crossing slab casts a strong silhouette while leaving the central opening clear.
  slab(14,.32,1.5,0,9.4,-4,stoneMap,'#aca995');
- for(let i=0;i<7;i++)photo(rail,-6+i*2,9.55,-3.25,2.03,1.02);
+ joinedRail({x:-7,y:9.56,z:-3.25},{x:7,y:9.56,z:-3.25});
  // Preserve the four existing clues, with all photographs mounted outside walking lanes.
  const notes=[];plan.props.forEach((p,i)=>{const n=L.nodes[p.node],a=p.asset;
   const x=i===0?-9.44:i===1?-8.9:i===2?8.82:-.85,z=i===0?8:i===1?-7:i===2?-7:-3,y=n.y+.6,yaw=Math.PI/2;

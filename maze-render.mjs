@@ -8,13 +8,14 @@ import {seeded} from './random.mjs?v=compact-tunnels-3';
 
 export function buildMaze(o){
  const {THREE,plan,world,box,panel,maps,registerPlatform,registerStair,registerNote,makeGeo,makeMat}=o,L=plan.layout,floating=L.floatingDoors,rand=seeded(`floating:${plan.state.seed}:${plan.state.room}`);
+ L.wallSegments=[];
  const wallAssets=plan.walls.filter(a=>a.type==='wall');const photos=wallAssets.length?wallAssets:plan.walls;
  const design=materialPlan(plan.state,L),skins=createRoomMaterials(o),wallMatrices={brick:[],board:[],weathered:[],plaster:[]},matrix=new THREE.Matrix4(),quaternion=new THREE.Quaternion();
  const wallHeight=[4.2,3.8,5.0,4.5,3.6,4.6][L.mazeForm],tint=floating?'#d4d1c9':'#bcb7a9';
  const slab=(w,h,d,x,y,z,map=maps.brick)=>box(w,h,d,x,y,z,map,tint);
  for(const n of L.nodes){const kind=design.node(n),skin=skins[kind];registerPlatform(box(n.w,.24,n.d,n.x,n.y-.12,n.z,kind==='brick'?maps.tile:skin.map,kind==='brick'?tint:skin.color),n);}
  const wallStrip=(a,b,y,h,seed,photograph=true,kind='brick')=>{
-  if(floating){h=.055;y+=.55;}const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len<.03)return;
+  if(floating){h=.055;y+=.55;}const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len<.03)return;L.wallSegments.push({a:{...a},b:{...b},y,h});
   const yaw=Math.atan2(-dz,dx);quaternion.setFromEuler(new THREE.Euler(0,yaw,0));matrix.compose(new THREE.Vector3((a.x+b.x)/2,y+h/2,(a.z+b.z)/2),quaternion,new THREE.Vector3(len+.06,h,.16));wallMatrices[kind].push(matrix.clone());
   if(floating||!photograph)return;
   if(kind!=='brick'){
@@ -50,7 +51,7 @@ export function buildMaze(o){
  for(const [i,p]of plan.props.entries()){
   const a=p.asset,n=L.nodes[p.node],w=Math.min(.85,(p.size||1.2)*.6),h=Math.min(1.5,w*a.height/a.width);
   if(blocksDoorApproach(plan,p.x,p.z,n.y,w,h))continue;
-  const mesh=panel(a,p.x,n.y+.04,p.z,w,h,p.rotation||0);mesh.userData.index=i;mesh.userData.baseX=p.x;
+  const mesh=panel(a,p.x,p.y??n.y+.04,p.z,w,h,p.rotation||0);mesh.userData.index=i;mesh.userData.baseX=p.x;
   if(p.note){mesh.userData.note=p.note;mesh.userData.node=n.id;registerNote(mesh,p);}
  }
  if(floating){

@@ -1,6 +1,8 @@
+import {createRailing} from './photo-railing.mjs?v=connected-rails-local-1';
 // The photographic fabric is a connected enclosure, not a collection of room props.
 export function buildCourtyardFabric({THREE,plan,world,box,panel,makeGeo,makeMat,derived,getTexture},brickMap,wallSkins){
  const assets=plan.backgroundAssets,find=n=>assets.find(a=>a.name===n);
+ const joinedRail=createRailing({THREE,asset:find('008-rooftop-metal-railing'),getTexture,world,makeGeo,makeMat,derived});
  const masonry=find('020-brick-backwall-module'),ivy=find('034-ivy-brick-wall-module'),rail=find('008-rooftop-metal-railing');
  const windows=['47-ivy-window-facade','015-left-window-module','019-sliding-window','045-graffiti-shutter-window','018-colorful-shop-window'].map(find);
  const awnings=['46-striped-store-awning','027-green-shop-awning','006-red-scalloped-awning'].map(find);
@@ -26,7 +28,7 @@ export function buildCourtyardFabric({THREE,plan,world,box,panel,makeGeo,makeMat
     brickGeometry(bw+.15,.16,.75,xx,yy+3.02,.08,'#9a8c79',root);
    }
   }
-  for(const yy of [-.06,4.05,8.15,12.25,16.35,20.45])if(yy<h){brickGeometry(w+.14,.23,1.15,0,yy,-.1,'#8e8475',root);for(let i=0;i<Math.ceil(w/3);i++)photo(rail,-w/2+(i+.5)*w/Math.ceil(w/3),yy+.1,.48,w/Math.ceil(w/3)+.025,1.0,0,root,'#afbcb5');}
+  for(const yy of [-.06,4.05,8.15,12.25,16.35,20.45])if(yy<h){brickGeometry(w+.14,.23,1.15,0,yy,-.1,'#8e8475',root);joinedRail({x:-w/2,y:yy+.115,z:.48},{x:w/2,y:yy+.115,z:.48},root);}
   return root;
  };
  // A continuous photographic canyon surrounds the actual walking loop.
