@@ -1,0 +1,11 @@
+import fs from 'node:fs';import assert from'node:assert/strict';import {makePlan}from'../world-model.mjs';import {route,walkRoute,moveOnTerrain,supportAt}from'../terrain.mjs';import {representativeDoor}from'../door-registry.mjs';import {recordPassage,readJourney,exportJourney,importJourney}from'../door-journey.mjs';
+const catalog=JSON.parse(fs.readFileSync(new URL('../catalog.json',import.meta.url))),plans=new Map();let checked=0;const issues=[];
+for(let story=0;story<6;story++)for(let room=0;room<10;room++){
+ const p=makePlan(catalog,{story,room,seed:'itaewon'});plans.set(story*10+room,p);assert.equal(p.doors.length,3);assert.equal(new Set(p.doors.map(d=>d.asset.id)).size,3);assert.deepEqual(p.representativeDoor,representativeDoor(story,room));
+ for(const d of p.doors){assert.notEqual(d.story,story);assert.deepEqual(d.asset,representativeDoor(d.story,d.room));assert.ok(fs.existsSync(new URL('../'+d.asset.url,import.meta.url)));assert.ok(route(p.layout,0,d.node).length);const endpoint={x:d.x+Math.sin(d.yaw)*2,y:d.y,z:d.z+Math.cos(d.yaw)*2};assert.ok(supportAt(p.layout,endpoint.x,endpoint.z,endpoint.y),'unsupported approach '+story+':'+room);checked++;}
+ // Doors must not obstruct the centre of the physical stair network.
+ for(const e of p.layout.floorRect?[]:p.layout.edges){const points=walkRoute(p.layout,p.layout.nodes[e.a],e.b);let from=points[0];for(const point of points.slice(1)){const next=moveOnTerrain(p.layout,from,point.x,point.z,p.doors);if(!next){issues.push({story,room,edge:e.id});break;}from=next;}}
+}
+const seen=new Set(),queue=[0];while(queue.length){const id=queue.shift();if(seen.has(id))continue;seen.add(id);for(const d of plans.get(id).doors)queue.push(d.story*10+d.room)}assert.equal(seen.size,60);assert.deepEqual(issues,[]);
+const map=new Map(),storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};recordPassage(storage,{from:{story:0,room:0},to:{story:1,room:1},door:representativeDoor(1,1),seed:'itaewon'});const saved=exportJourney(storage);importJourney(storage,saved);assert.equal(readJourney(storage)[0].to,'B-02');console.log(JSON.stringify({reachable:seen.size,doorMappings:checked,blockedRoutes:issues.length,journeyRoundTrip:true}));
+
