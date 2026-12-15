@@ -1,4 +1,4 @@
-import {makeMazeTerrain} from './maze-layout.mjs?v=maze-floating-1';
+import {makeMazeTerrain} from './maze-layout.mjs?v=maze-floating-2';
 import {landingJunctions,junctionContains} from './landing-junctions.mjs?v=junctions-1';
 import {districtDLayout} from './district-d-layouts.mjs?v=d-three-plans-2';
 import {spaceSpec}from './area-spaces.mjs?v=desktop-space-1';

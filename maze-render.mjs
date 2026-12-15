@@ -11,7 +11,7 @@ export function buildMaze(o){
  const slab=(w,h,d,x,y,z,map=maps.brick)=>box(w,h,d,x,y,z,map,tint);
  for(const n of L.nodes)registerPlatform(slab(n.w,.24,n.d,n.x,n.y-.12,n.z,maps.tile),n);
  const wallStrip=(a,b,y,h,seed,photograph=true)=>{
-  const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len<.03)return;
+  if(floating){h=.055;y+=.55;}const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len<.03)return;
   const yaw=Math.atan2(-dz,dx);quaternion.setFromEuler(new THREE.Euler(0,yaw,0));matrix.compose(new THREE.Vector3((a.x+b.x)/2,y+h/2,(a.z+b.z)/2),quaternion,new THREE.Vector3(len,h,.10));wallMatrices.push(matrix.clone());
   if(floating||!photograph||!photos.length)return;
   const count=Math.ceil(len/2.2);for(let j=0;j<count;j++){const t=(j+.5)/count,x=a.x+dx*t,z=a.z+dz*t,w=len/count;
@@ -53,5 +53,5 @@ export function buildMaze(o){
    const mesh=panel(a,x,y,z,w,h,yaw,world,false);mesh.rotation.z=(rand()-.5)*.25;
   }
  }
- if(wallMatrices.length){const mesh=new THREE.InstancedMesh(makeGeo(new THREE.BoxGeometry(1,1,1)),makeMat(new THREE.MeshStandardMaterial({map:floating?maps.wood:maps.facade,color:tint,roughness:.95})),wallMatrices.length);wallMatrices.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();world.add(mesh);}
+ if(wallMatrices.length){const mesh=new THREE.InstancedMesh(makeGeo(new THREE.BoxGeometry(1,1,1)),makeMat(new THREE.MeshStandardMaterial({map:floating?null:maps.facade,color:floating?'#9fa6a4':tint,roughness:.95})),wallMatrices.length);wallMatrices.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();world.add(mesh);}
 }
