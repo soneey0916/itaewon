@@ -1,4 +1,4 @@
-import {buildCourtyard} from './courtyard-render.mjs?v=d-three-plans-2';
+import {buildCourtyard} from './courtyard-render.mjs?v=courtyard-materials-1';
 import {buildMaze} from './maze-render.mjs?v=maze-floating-2';
 import {buildDistrictD} from './district-d-render.mjs?v=d-three-plans-2';
 import {landingWallSegments} from './stair-boundaries.mjs?v=junctions-1';

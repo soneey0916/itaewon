@@ -1,4 +1,4 @@
-import {buildCourtyardFabric} from './courtyard-fabric.mjs?v=photomontage-3';
+import {buildCourtyardFabric} from './courtyard-fabric.mjs?v=courtyard-materials-1';
 import {buildCurvedStair} from './compact-architecture.mjs?v=junctions-1';
 import {stairSections} from './stair-path.mjs?v=junctions-1';
 export function buildCourtyard(o){
@@ -7,7 +7,11 @@ export function buildCourtyard(o){
  const brick=find('020-brick-backwall-module'),window=find('015-left-window-module'),rail=find('008-rooftop-metal-railing'),door=find('014-aged-wood-double-door'),pipe=find('035-ac-unit-pipes'),ivy=find('034-ivy-brick-wall-module');
  const crop=(a,r)=>{const image=getTexture(a).image,c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');g.drawImage(image,image.width*r[0],image.height*r[1],image.width*r[2],image.height*r[3],0,0,256,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);derived.push(t);return t};
  const brickMap=crop(brick,[.08,.7,.18,.19]),stoneMap=crop(brick,[.08,.7,.18,.19]);
- buildCourtyardFabric(o,brickMap);
+ // Surface samples come from the supplied photographs, without tinting bricks
+ // grey: board-formed concrete, weathered cement, and pale warm render.
+ const wallSkins={board:crop(find('50-concrete-entry-frame'),[.12,.22,.09,.48]),weathered:crop(find('022-concrete-pizza-portal'),[.085,.4,.07,.45]),plaster:crop(find('077-concrete-graffiti-panel'),[.08,.28,.20,.16])};
+ for(const texture of Object.values(wallSkins))texture.repeat.set(1,1);
+ buildCourtyardFabric(o,brickMap,wallSkins);
  const slab=(w,h,d,x,y,z,map=brickMap,color='#d4c6b4',parent=world)=>box(w,h,d,x,y,z,map,color,parent);
  const photo=(a,x,y,z,w,h,yaw=0,parent=world,tint='#ffffff')=>{const m=panel(a,x,y,z,w,h,yaw,parent,false);m.material.color.set(tint);return m};
  const face=(points,map,color,parent=world)=>{const g=makeGeo(new THREE.BufferGeometry());g.setAttribute('position',new THREE.Float32BufferAttribute(points.flat(),3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();const m=new THREE.Mesh(g,makeMat(new THREE.MeshStandardMaterial({map,color,side:THREE.DoubleSide,roughness:.88})));parent.add(m);return m};

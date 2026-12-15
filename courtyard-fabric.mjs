@@ -1,12 +1,13 @@
 // The photographic fabric is a connected enclosure, not a collection of room props.
-export function buildCourtyardFabric({THREE,plan,world,box,panel,makeGeo,makeMat,derived,getTexture},brickMap){
+export function buildCourtyardFabric({THREE,plan,world,box,panel,makeGeo,makeMat,derived,getTexture},brickMap,wallSkins){
  const assets=plan.backgroundAssets,find=n=>assets.find(a=>a.name===n);
  const masonry=find('020-brick-backwall-module'),ivy=find('034-ivy-brick-wall-module'),rail=find('008-rooftop-metal-railing');
  const windows=['47-ivy-window-facade','015-left-window-module','019-sliding-window','045-graffiti-shutter-window','018-colorful-shop-window'].map(find);
  const awnings=['46-striped-store-awning','027-green-shop-awning','006-red-scalloped-awning'].map(find);
  const brickGeometry=(w,h,d,x,y,z,color='#a9977f',parent=world)=>box(w,h,d,x,y,z,brickMap,color,parent);
  const photo=(a,x,y,z,w,h,yaw=0,parent=world,tint='#e3dccc')=>{const mesh=panel(a,x,y,z,w,h,yaw,parent,false);mesh.material.color.set(tint);return mesh};
- const quad=(v,a,color='#ddd4c3')=>{const g=makeGeo(new THREE.BufferGeometry());g.setAttribute('position',new THREE.Float32BufferAttribute(v.flat(),3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,1,1,1,0,0,0],2));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();const material=makeMat(new THREE.MeshBasicMaterial({map:getTexture(a),color,side:THREE.DoubleSide,alphaTest:.04}));const m=new THREE.Mesh(g,material);world.add(m);return m};
+ const quad=(v,a,color='#ddd4c3',texture=null)=>{const g=makeGeo(new THREE.BufferGeometry());g.setAttribute('position',new THREE.Float32BufferAttribute(v.flat(),3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,1,1,1,0,0,0],2));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();const material=makeMat(new THREE.MeshBasicMaterial({map:texture||getTexture(a),color,side:THREE.DoubleSide,alphaTest:.04}));const m=new THREE.Mesh(g,material);world.add(m);return m};
+ const zones=[['board','board','brick','brick','plaster','plaster','weathered'],['brick','board','board','board','plaster','brick','brick'],['plaster','plaster','brick','weathered','weathered','brick','board'],['brick','weathered','weathered','brick','plaster','plaster','brick'],['board','board','brick','plaster','plaster','brick','weathered']];
  const surface=(x,y,z,w,h,yaw,phase)=>{
   const root=new THREE.Group();root.position.set(x,y,z);root.rotation.y=yaw;world.add(root);
   brickGeometry(w,h,.5,0,h/2,-.34,'#8f8175',root);
@@ -14,8 +15,9 @@ export function buildCourtyardFabric({THREE,plan,world,box,panel,makeGeo,makeMat
   const bays=Math.ceil(w/4.7),tiers=Math.ceil(h/4.1);
   for(let level=0;level<tiers;level++)for(let bay=0;bay<bays;bay++){
    const xx=-w/2+(bay+.5)*w/bays,yy=level*4.1,bw=w/bays;
-   const a=(bay+level+phase)%3===0?ivy:masonry,hh=Math.min(h-yy+.03,4.3);
-   photo(a,xx,yy,.04+(bay%2)*.07,bw+.1,hh,0,root,level>4?'#a5aaa4':'#d9d1c0');
+   const a=(bay+level+phase)%3===0?ivy:masonry,hh=Math.min(h-yy+.03,4.3),skin=level<2&&phase%2===0?'weathered':zones[phase%zones.length][bay%7];
+   if(skin==='brick')photo(a,xx,yy,.04+(bay%2)*.07,bw+.1,hh,0,root,level>4?'#a5aaa4':'#d9d1c0');
+   else{const sh=Math.min(h-yy,4.1);box(bw,sh,.09,xx,yy+sh/2,.075,wallSkins[skin],skin==='plaster'?'#e0ddd1':'#d5d8d4',root);}
    if((bay+level)%3!==0){const win=windows[(bay+level+phase)%windows.length],ww=bw*.85,wh=Math.min(2.1,ww*win.height/win.width);
     photo(win,xx,yy+1.45,.2,ww,wh,0,root,'#d8d9cf');
    }
@@ -46,13 +48,13 @@ export function buildCourtyardFabric({THREE,plan,world,box,panel,makeGeo,makeMat
  }
  // A full photographed shop facade rises from the back bridge, tilts across the void,
  // and becomes the underside of the inverted neighbourhood.
- quad([[0,3.4,-8.7],[7,4.7,-8.7],[5.5,14,-6],[-1.5,14.8,-6]],masonry,'#cdc3ad');
+ quad([[0,3.4,-8.7],[7,4.7,-8.7],[5.5,14,-6],[-1.5,14.8,-6]],masonry,'#d1d4d1',wallSkins.board);
  quad([[-1.5,14.8,-6],[5.5,14,-6],[5.5,20,-10],[-5.5,20,-10]],ivy,'#b7c0ad');
  // Folded wall-to-ceiling ribbon. The same facade crosses normal, sloped and inverted planes.
- quad([[-4.5,13.2,-6.5],[2.5,13.2,-6.5],[5.5,20,-10],[-5.5,20,-10]],masonry,'#bdb9a7');
+ quad([[-4.5,13.2,-6.5],[2.5,13.2,-6.5],[5.5,20,-10],[-5.5,20,-10]],masonry,'#e0ddd0',wallSkins.plaster);
  quad([[-5.5,20,-10],[5.5,20,-10],[9,22,-17.3],[-9,22,-17.3]],ivy,'#a6b4a5');
  // Tie the sideways alley back into the eastern facade as one folded architectural wall.
- quad([[14.2,2.6,-7.5],[14.2,8.6,-7.5],[16.7,12,-12],[16.7,-3,-12]],masonry,'#bdbaa7');
+ quad([[14.2,2.6,-7.5],[14.2,8.6,-7.5],[16.7,12,-12],[16.7,-3,-12]],masonry,'#c7ccca',wallSkins.weathered);
  quad([[14.2,8.6,5.5],[14.2,2.6,5.5],[16.7,-3,10],[16.7,12,10]],ivy,'#a9b7a6');
  // Diagonal photographic spine reaches the upper walls without roofing over the whole void.
  for(let i=0;i<5;i++){
