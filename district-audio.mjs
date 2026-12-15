@@ -8,17 +8,19 @@ export const TRACKS={
  fan:{file:'fan.mp3',title:'Ambient Noise - Fan',author:'Baconation',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',source:'https://freesound.org/people/Baconation/sounds/592445/',changes:'실제 선풍기 녹음의 공개 HQ 미리듣기. 음량 조절·반복 경계 교차 페이드.'},
  steps:{file:'steps.mp3',title:'Footsteps Concrete',author:'LewisEmmott5',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',source:'https://freesound.org/people/LewisEmmott5/sounds/732571/',changes:'공개 HQ 미리듣기 녹음. 뜰의 배경 발걸음으로 음량 조절·반복 경계 교차 페이드.'}
 };
+// No crowd, cheering, speech or background footsteps: each area is a
+// variation of an uninhabited, filtered-noise space.
 export const AMBIENCES={
- street:{label:'상업 골목 · 실제 거리와 사람',tracks:[['street',.7,9000],['people',.22,3500]]},
- mosque:{label:'사원 접근길 · 예배 부름과 거리',tracks:[['mosque',.85,4200],['street',.14,2000]]},
- residential:{label:'조용한 주거지 · 새·생활 소리·먼 차량',tracks:[['residential',.72,15000],['wind',.16,12000]]},
- market:{label:'상점 골목 · 사람과 가까운 생활 소리',tracks:[['people',.7,10000],['street',.22,7000]]},
- night:{label:'밤의 상업가 · 사람의 대화와 먼 거리',tracks:[['people',.65,5000],['street',.35,3000]]},
- cafe:{label:'식당·카페 · 대화와 식기',tracks:[['people',.85,16000]]},
- garden:{label:'정원 주택가 · 새와 나뭇잎',tracks:[['birds',.62,18000],['wind',.3,12000]]},
- utility:{label:'설비 골목 · 실제 환기팬과 도로',tracks:[['fan',.6,6000],['street',.32,3500]]},
- stone:{label:'사원 주변 뜰 · 발걸음과 먼 예배 부름',tracks:[['steps',.32,8500],['mosque',.32,1800],['wind',.16,5000]]},
- wind:{label:'언덕길 · 나뭇잎과 먼 도로',tracks:[['wind',.66,12000],['street',.28,2200]]}
+ street:{label:'먼 공기 · 길게 남는 잔향',cutoff:1700,depth:120},
+ mosque:{label:'높은 빈 공간 · 낮고 긴 울림',cutoff:1250,depth:85},
+ residential:{label:'고요한 방 · 부드러운 공기',cutoff:1500,depth:110},
+ market:{label:'텅 빈 가게 · 낮은 공명',cutoff:1350,depth:100},
+ night:{label:'공허한 밤 · 넓게 퍼지는 노이즈',cutoff:1800,depth:95},
+ cafe:{label:'비어 있는 실내 · 먼 잔향',cutoff:1450,depth:115},
+ garden:{label:'희미한 바람 · 열린 여백',cutoff:2300,depth:130},
+ utility:{label:'깊은 틈 · 낮은 공기 진동',cutoff:1050,depth:75},
+ stone:{label:'빈 중정 · 깊은 울림',cutoff:1200,depth:85},
+ wind:{label:'끝없는 공간 · 흐릿한 바람',cutoff:2000,depth:100}
 };
 export const DISTRICT_ASSIGNMENTS=[
  {place:'네온 상업 골목',preset:'night',evidence:'네온 간판·OPEN 표지·조명 간판'},
@@ -34,19 +36,19 @@ export const DISTRICT_ASSIGNMENTS=[
 ];
 export const ZONE_DEFAULTS=DISTRICT_ASSIGNMENTS.map(p=>p.preset);
 export class DistrictAmbience{
- constructor(foley,storage=null){this.foley=foley;this.level=.48;this.mapping={};this.area=-1;this.bus=null;this.slots=new Set();this.visible=true;this.generation=0;this.failed=false;this.onStatus=()=>{};try{this.storage=storage||globalThis.localStorage;const p=JSON.parse(this.storage?.getItem('itaewon-district-audio-v2')||'{}');this.mapping=p.mapping||{};if(Number.isFinite(p.level))this.level=Math.max(0,Math.min(1,p.level))}catch{}}
- preset(area){const key=this.mapping[area]||ZONE_DEFAULTS[area];return AMBIENCES[key]?key:'street'}
- save(){try{this.storage?.setItem('itaewon-district-audio-v2',JSON.stringify({mapping:this.mapping,level:this.level}))}catch{}}
+ constructor(foley,storage=null){this.foley=foley;this.level=.38;this.mapping={};this.area=-1;this.bus=null;this.slots=new Set();this.visible=true;this.generation=0;this.failed=false;this.onStatus=()=>{};try{this.storage=storage||globalThis.localStorage;const p=JSON.parse(this.storage?.getItem('itaewon-district-audio-v3')||'{}');this.mapping=p.mapping||{};if(Number.isFinite(p.level))this.level=Math.max(0,Math.min(1,p.level))}catch{}}
+ preset(area){const key=this.mapping[area]||ZONE_DEFAULTS[area];return AMBIENCES[key]?key:'night'}
+ save(){try{this.storage?.setItem('itaewon-district-audio-v3',JSON.stringify({mapping:this.mapping,level:this.level}))}catch{}}
  assign(area,key){if(Number.isInteger(area)&&area>=0&&area<10&&AMBIENCES[key]){this.mapping[area]=key;this.save()}}
  reset(area){delete this.mapping[area];this.save()}
- volume(v){this.level=Math.max(0,Math.min(1,v));if(this.bus)this.bus.gain.setTargetAtTime(this.visible?this.level:0,this.foley.ctx.currentTime,.3);this.save()}
- disposeSlot(s){if(s.dead)return;s.dead=true;clearTimeout(s.cleanup);s.media.pause();s.media.removeAttribute('src');s.media.load();s.media.remove();s.source.disconnect();s.filter.disconnect();s.gain.disconnect();this.slots.delete(s)}
- stop(){++this.generation;const bus=this.bus,ctx=this.foley.ctx;if(bus&&ctx)bus.gain.setTargetAtTime(0,ctx.currentTime,.35);for(const s of [...this.slots]){s.retiring=true;clearTimeout(s.cleanup);s.cleanup=setTimeout(()=>this.disposeSlot(s),1500)}if(bus)setTimeout(()=>bus.disconnect(),1700);this.bus=null}
- visibility(on){this.visible=on;if(this.bus)this.bus.gain.setTargetAtTime(on?this.level:0,this.foley.ctx.currentTime,.25)}
- enter(area,force=false){const key=this.preset(area);if(!force&&this.area===area&&this.key===key&&this.bus&&!this.failed)return;this.stop();this.area=area;this.key=key;this.failed=false;const ctx=this.foley.ctx;if(!ctx||!this.foley.master)return;const generation=this.generation;this.bus=ctx.createGain();this.bus.gain.setValueAtTime(0,ctx.currentTime);this.bus.gain.setTargetAtTime(this.visible?this.level:0,ctx.currentTime,.7);this.bus.connect(this.foley.master);this.onStatus('현장 녹음을 불러오는 중…');for(const track of AMBIENCES[key].tracks)this.play(track,this.bus,generation,false)}
- play(track,bus,generation,crossfade){const[id,weight,cutoff]=track,ctx=this.foley.ctx;if(generation!==this.generation)return;const media=document.createElement('audio');media.dataset.fieldTrack=id;media.hidden=true;media.preload='auto';media.loop=true;media.src=new URL('audio/'+TRACKS[id].file,import.meta.url).href;document.body.append(media);const source=ctx.createMediaElementSource(media),filter=ctx.createBiquadFilter(),gain=ctx.createGain();filter.type='lowpass';filter.frequency.value=cutoff;gain.gain.setValueAtTime(crossfade?0:weight,ctx.currentTime);source.connect(filter);filter.connect(gain);gain.connect(bus);const slot={media,source,filter,gain,track,bus,generation,retiring:false,dead:false,cleanup:null};this.slots.add(slot);
- media.addEventListener('playing',()=>{if(generation!==this.generation||slot.retiring)return;if(crossfade)gain.gain.linearRampToValueAtTime(weight,ctx.currentTime+1.5);this.onStatus('실제 녹음 재생 중 · '+AMBIENCES[this.key].label)});
- media.addEventListener('timeupdate',()=>{if(slot.retiring||slot.dead||generation!==this.generation||!Number.isFinite(media.duration)||media.duration<6||media.currentTime<media.duration-1.7)return;slot.retiring=true;media.loop=false;gain.gain.setTargetAtTime(0,ctx.currentTime,.45);this.play(track,bus,generation,true);slot.cleanup=setTimeout(()=>this.disposeSlot(slot),2100)});
- const fail=()=>{if(slot.retiring||slot.dead||generation!==this.generation)return;this.failed=true;this.onStatus('일부 녹음을 불러오지 못했어요. SOUND를 다시 켜서 재시도해 주세요.');this.disposeSlot(slot)};media.addEventListener('error',fail);media.play().catch(fail)
+ volume(v){this.level=Math.max(0,Math.min(1,v));if(this.bus)this.bus.gain.setTargetAtTime(this.visible?this.level:0,this.foley.ctx.currentTime,.7);this.save()}
+ stop(){++this.generation;const bus=this.bus,ctx=this.foley.ctx;if(bus&&ctx)bus.gain.setTargetAtTime(0,ctx.currentTime,.8);const old=[...this.slots];this.slots.clear();for(const s of old){try{s.source.stop(ctx.currentTime+3.5)}catch{}s.source.onended=()=>s.nodes.forEach(n=>n.disconnect())}if(bus)setTimeout(()=>bus.disconnect(),4000);this.bus=null}
+ visibility(on){this.visible=on;if(this.bus)this.bus.gain.setTargetAtTime(on?this.level:0,this.foley.ctx.currentTime,.7)}
+ enter(area,force=false){const key=this.preset(area);if(!force&&this.area===area&&this.key===key&&this.bus)return;this.stop();this.area=area;this.key=key;this.failed=false;const ctx=this.foley.ctx;if(!ctx||!this.foley.master)return;this.bus=ctx.createGain();this.bus.gain.setValueAtTime(0,ctx.currentTime);this.bus.gain.setTargetAtTime(this.visible?this.level:0,ctx.currentTime,1.5);this.bus.connect(this.foley.spaceBus||this.foley.master);
+ const preset=AMBIENCES[key];for(const [layer,cutoff,gain]of [[0,preset.cutoff,.23],[1,preset.depth*3,.16]]){
+  const buffer=ctx.createBuffer(2,ctx.sampleRate*24,ctx.sampleRate);for(let channel=0;channel<2;channel++){const data=buffer.getChannelData(channel);let drift=0;for(let i=0;i<data.length;i++){const white=Math.random()*2-1;drift=.985*drift+.015*white;data[i]=layer?drift*4:white;}}
+  const source=ctx.createBufferSource(),high=ctx.createBiquadFilter(),low=ctx.createBiquadFilter(),volume=ctx.createGain();source.buffer=buffer;source.loop=true;source.playbackRate.value=1-layer*.027;high.type='highpass';high.frequency.value=layer?45:preset.depth;low.type='lowpass';low.frequency.value=cutoff;low.Q.value=.35;volume.gain.value=gain;source.connect(high);high.connect(low);low.connect(volume);volume.connect(this.bus);source.start();this.slots.add({source,nodes:[source,high,low,volume]});
+ }
+ this.onStatus('공허한 공간 · '+preset.label);
  }
 }
