@@ -31,7 +31,7 @@ export function createRoomMaterials({THREE,plan,getTexture,derived}){
  };
  return{
   brick:{map:crop('020-brick-backwall-module',[.08,.7,.18,.19]),color:'#d0bfa9'},
-  board:{map:crop('50-concrete-entry-frame',[.12,.22,.09,.48]),color:'#d4d8d5'},
+  board:{map:crop('50-concrete-entry-frame',[.12,.40,.07,.15]),color:'#d4d8d5'},
   weathered:{map:crop('022-concrete-pizza-portal',[.085,.4,.07,.45]),color:'#c7cbc7'},
   plaster:{map:crop('077-concrete-graffiti-panel',[.08,.28,.20,.16]),color:'#ded9c7'}
  };

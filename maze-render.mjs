@@ -1,5 +1,6 @@
+import {photographicSurface} from './photographic-surfaces.mjs?v=organic-walls-1';
 import {mazeEnclosure} from './maze-enclosure.mjs?v=sealed-maze-1';
-import {materialPlan,createRoomMaterials} from './room-materials.mjs?v=varied-materials-1';
+import {materialPlan,createRoomMaterials} from './room-materials.mjs?v=organic-walls-1';
 import {buildCurvedStair} from './compact-architecture.mjs?v=maze-floating-1';
 import {stairSections,landingWallSegments} from './stair-boundaries.mjs?v=junctions-1';
 import {blocksDoorApproach} from './door-clearance.mjs?v=door-depth-run-2';
@@ -62,8 +63,5 @@ export function buildMaze(o){
    const mesh=panel(a,x,y,z,w,h,yaw,world,false);mesh.rotation.z=(rand()-.5)*.25;
   }
  }
- for(const [kind,transforms]of Object.entries(wallMatrices)){if(!transforms.length)continue;const skin=skins[kind],mesh=new THREE.InstancedMesh(makeGeo(new THREE.BoxGeometry(1,1,1)),makeMat(new THREE.MeshStandardMaterial({map:floating?null:skin.map,color:floating?'#9fa6a4':skin.color,roughness:.95})),transforms.length);mesh.material.onBeforeCompile=shader=>{shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
-#if defined(USE_MAP) && defined(USE_INSTANCING)
-vMapUv *= vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz))/1.8;
-#endif`);};mesh.material.customProgramCacheKey=()=> 'photograph-world-scale-1';transforms.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();world.add(mesh);}
+ for(const [kind,transforms]of Object.entries(wallMatrices)){if(!transforms.length)continue;const skin=skins[kind],mesh=new THREE.InstancedMesh(makeGeo(new THREE.BoxGeometry(1,1,1)),makeMat(new THREE.MeshStandardMaterial({map:floating?null:skin.map,color:floating?'#9fa6a4':skin.color,roughness:.95})),transforms.length);photographicSurface(mesh.material,skins[(['board','plaster','weathered'].filter(k=>k!==kind))[(design.family)%(['board','plaster','weathered'].filter(k=>k!==kind)).length]].map);transforms.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();world.add(mesh);}
 }

@@ -1,5 +1,5 @@
 import {buildCourtyard} from './courtyard-render.mjs?v=courtyard-materials-1';
-import {buildMaze} from './maze-render.mjs?v=sealed-maze-1';
+import {buildMaze} from './maze-render.mjs?v=organic-walls-1';
 import {buildDistrictD} from './district-d-render.mjs?v=d-three-plans-2';
 import {landingWallSegments} from './stair-boundaries.mjs?v=junctions-1';
 import {buildLandingJunctions} from './landing-junctions.mjs?v=junctions-1';

@@ -17,11 +17,11 @@ export function makeMazeTerrain(state){
  const unused=[];for(const c of ordered)for(const n of neighbors(c)){const key=[c.key,n.key].sort().join('/');if(!linked.has(key)&&c.key<n.key&&degree.get(c.key)>1&&degree.get(n.key)>1)unused.push([c,n]);}
  for(let i=0;i<3&&unused.length;i++){const k=Math.floor(rand()*unused.length),[a,b]=unused.splice(k,1)[0];connect(a,b);}
  const height=c=>form===0||form===3?0:form===1?c.gx*.48+c.gz*.12:form===2?(c.gx+c.gz)*.45:form===4?Math.sin(c.gz*.7)*1.1+c.gx*.22:Math.floor(c.gz/2)*.85+c.gx*.13;
- const base=height(start),xs=[0],zs=[0],mirror=rand()<.5?-1:1;for(let i=1;i<6;i++){xs.push(xs.at(-1)+4.4+rand()*1.6);zs.push(zs.at(-1)+4.4+rand()*1.6);}
+ const base=height(start),xs=[0],zs=[0],mirror=rand()<.5?-1:1;for(let i=1;i<6;i++){xs.push(xs.at(-1)+(i%2?4.2+rand()*.6:6.9+rand()*1.2));zs.push(zs.at(-1)+(i%2?4.2+rand()*.6:6.9+rand()*1.2));}
  const nodes=ordered.map((c,id)=>({id,x:((xs[c.gx]-xs[start.gx])+(c.gz-start.gz)*.18)*mirror,y:height(c)-base,z:(zs[c.gz]-zs[start.gz])+(c.gx-start.gx)*.12,w:2.65+rand()*.8,d:2.65+rand()*.8,gx:c.gx,gz:c.gz})),ids=new Map(ordered.map((c,i)=>[c.key,i]));
  const edges=links.map(([a,b],id)=>{const A=nodes[ids.get(a.key)],B=nodes[ids.get(b.key)],dx=B.x-A.x,dz=B.z-A.z,len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len,extent=n=>Math.min(Math.abs(ux)>.001?n.w/2/Math.abs(ux):Infinity,Math.abs(uz)>.001?n.d/2/Math.abs(uz):Infinity)-.035;
   const start={x:A.x+ux*extent(A),y:A.y,z:A.z+uz*extent(A)},end={x:B.x-ux*extent(B),y:B.y,z:B.z-uz*extent(B)},mode=id%4===0?1:id%4===2?4:0,track=makeStairPath(start,end,mode),rise=Math.abs(end.y-start.y);
-  return{id,a:A.id,b:B.id,start,end,track,mode,width:Math.min(A.w,A.d,B.w,B.d)*(.55+rand()*.16),landing:false,steps:Math.max(1,Math.ceil(rise/.09)),treads:Math.max(6,Math.ceil(track.length/.2),Math.ceil(rise/.07))};
+  return{id,a:A.id,b:B.id,start,end,track,mode,width:Math.min(A.w,A.d,B.w,B.d)*(.45+rand()*.35),landing:false,steps:Math.max(1,Math.ceil(rise/.09)),treads:Math.max(6,Math.ceil(track.length/.2),Math.ceil(rise/.07))};
  });
  const first=nodes[0],next=nodes[edges[0].b],floating=state.story===0&&state.room===0;
  return{maze:true,mazeForm:form,floatingDoors:floating,kind:form,name:floating?'떠 있는 문들의 갈림길':NAMES[form],spaceType:form,spec:{type:form,flat:false,width:2,height:2.7},nodes,edges,floorRect:null,blockers:[],spawn:{x:first.x,y:first.y,z:first.z,yaw:Math.atan2(-(next.x-first.x),-(next.z-first.z)),pitch:.02}};
