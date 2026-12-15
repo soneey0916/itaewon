@@ -14,8 +14,22 @@ export const SPACE_RULES=[
  {name:'천이 접힌 지그재그 통로',height:4.2,spacing:1.15,section:'fold',motif:/flag|fabric|cloth|awning|canopy/},
  {name:'식탁을 감싸는 굽은 복도',height:3.7,spacing:1.3,section:'table',motif:/table|chair|menu|bottle/}
 ];
-export function roomRule(plan){const spec=spaceSpec(plan.state);return{...SPACE_RULES[spec.rule],...spec,section:spec.flat?'flat':SPACE_RULES[spec.rule].section}}
+// The area's photographs and narrative do not determine the enclosing architecture.
+const ENCLOSURES=[
+ {section:'spine',height:1.05,spacing:2.2},
+ {section:'maze',height:1.85,spacing:1.7},
+ {section:'flat',height:1.1,spacing:3.5},
+ {section:'arcade',height:3.8,spacing:2.8},
+ {section:'well',height:1.15,spacing:2.2},
+ {section:'rooms',height:3.1,spacing:1.8},
+ {section:'hall',height:5.6,spacing:3.5},
+ {section:'fold',height:2.8,spacing:1.8},
+ {section:'triangle',height:3.8,spacing:2.1},
+ {section:'colonnade',height:3.6,spacing:3}
+];
+export function roomRule(plan){const spec=spaceSpec(plan.state);return{...SPACE_RULES[spec.rule],...spec,...ENCLOSURES[spec.type]}}
 function section(rule,w,phase=0){const h=rule.height;
+ if(['spine','well','maze'].includes(rule.section))return[[-w/2,0],[-w/2,h],[w/2,h],[w/2,0]];
  if(rule.section==='triangle')return[[-w/2,0],[0,h],[w/2,0]];
  if(rule.section==='gothic')return[[-w/2,0],[-w/2,h*.5],[-w*.3,h*.8],[0,h],[w*.3,h*.8],[w/2,h*.5],[w/2,0]];
  if(['oval','barrel','branch'].includes(rule.section)){const points=[[-w/2,0]];for(let i=0;i<=8;i++){const a=Math.PI-i*Math.PI/8;points.push([Math.cos(a)*w/2,.6+Math.sin(a)*(h-.6)])}points.push([w/2,0]);return points}
@@ -48,10 +62,15 @@ export function buildPhotoArchitecture({THREE,plan,world,maps,box,panel,makeGeo,
  const worldPoint=(center,yaw,xy)=>({x:center.x+Math.cos(yaw)*xy[0],y:center.y+xy[1],z:center.z-Math.sin(yaw)*xy[0]});
  for(const edge of rule.flat?[]:L.edges){const count=Math.max(2,Math.ceil(edge.track.length/rule.spacing)),frames=[];
   for(let i=0;i<=count;i++){const t=i/count,p=pointOnEdge(edge,t),a=pointOnEdge(edge,Math.max(0,t-.015)),b=pointOnEdge(edge,Math.min(1,t+.015)),yaw=Math.atan2(b.x-a.x,b.z-a.z),w=edgeWidth(edge,t)+.7,outline=section(rule,w,i),frame=outline.map(v=>worldPoint(p,yaw,v));frames.push(frame);
-   for(let k=1;k<outline.length;k++){const a=outline[k-1],b=outline[k],mid=worldPoint(p,yaw,[(a[0]+b[0])/2,(a[1]+b[1])/2]);block('beam',.13,Math.hypot(b[0]-a[0],b[1]-a[1]),.21,mid.x,mid.y,mid.z,yaw,-Math.atan2(b[0]-a[0],b[1]-a[1]));if(k%2===1||['triangle','rooms','fold'].includes(rule.section)){const asset=assets[(i+k+edge.id)%assets.length],size=Math.min(1.05,w*.4);photo(asset,mid.x,mid.y,mid.z,yaw,size,Math.min(1.3,size*asset.height/asset.width))}}
+   for(let k=1;k<outline.length;k++){if(k===2&&['spine','well','maze'].includes(rule.section))continue;const a=outline[k-1],b=outline[k],mid=worldPoint(p,yaw,[(a[0]+b[0])/2,(a[1]+b[1])/2]);block('beam',.13,Math.hypot(b[0]-a[0],b[1]-a[1]),.21,mid.x,mid.y,mid.z,yaw,-Math.atan2(b[0]-a[0],b[1]-a[1]));if(k%2===1||['triangle','rooms','fold'].includes(rule.section)){const asset=assets[(i+k+edge.id)%assets.length],size=Math.min(1.05,w*.4);photo(asset,mid.x,mid.y,mid.z,yaw,size,Math.min(rule.height*.8,1.3,size*asset.height/asset.width))}}
    if(i<count){const next=pointOnEdge(edge,(i+1)/count),len=Math.hypot(next.x-p.x,next.z-p.z);block('plinth',w+.35,.28,len+.2,(p.x+next.x)/2,base-.14,(p.z+next.z)/2,Math.atan2(next.x-p.x,next.z-p.z))}
   }
   for(let i=1;i<frames.length;i++)for(let k=1;k<frames[i].length;k++){const lo=Math.min(frames[i][k].y,frames[i][k-1].y)-pointOnEdge(edge,i/count).y;
+   if(['spine','well','maze'].includes(rule.section)&&k===2)continue;
+   if(['spine','well'].includes(rule.section)&&i%3!==0)continue;
+   if(['arcade','hall','colonnade'].includes(rule.section)&&k!==2)continue;
+   if(rule.section==='arcade'&&i%3===0)continue;
+   if(rule.section==='hall'&&edge.id%2===0)continue;
    if(rule.section==='atrium'&&lo>rule.height*.9)continue;
    if(rule.section==='oval'&&lo<rule.height*.5)continue;
    if(rule.section==='branch'&&(i+k)%3===0)continue;
@@ -61,7 +80,7 @@ export function buildPhotoArchitecture({THREE,plan,world,maps,box,panel,makeGeo,
  }
  // Rooms are embedded in a single low foundation, with walls on unused sides.
  for(const n of rule.flat?[]:L.nodes){block('plinth',n.w+.7,.3,n.d+.7,n.x,base-.15,n.z);const exits=L.edges.filter(e=>e.a===n.id||e.b===n.id).map(e=>L.nodes[e.a===n.id?e.b:e.a]).map(b=>Math.atan2(b.x-n.x,b.z-n.z));
-  for(let side=0;side<4;side++){const angle=side*Math.PI/2,gap=Math.min(...exits.map(a=>Math.abs(Math.atan2(Math.sin(a-angle),Math.cos(a-angle)))));if(gap<.8)continue;
+  for(let side=0;side<4;side++){if(['spine','well'].includes(rule.section)&&side!==(n.id%4))continue;if(['arcade','hall','colonnade'].includes(rule.section)&&side%2===n.id%2)continue;const angle=side*Math.PI/2,gap=Math.min(...exits.map(a=>Math.abs(Math.atan2(Math.sin(a-angle),Math.cos(a-angle)))));if(gap<.8)continue;
    const length=side%2?n.d:n.w,x=n.x+Math.sin(angle)*(side%2?n.w:n.d)/2,z=n.z+Math.cos(angle)*(side%2?n.w:n.d)/2,h=rule.section==='atrium'?rule.height:rule.height*.85;
    for(let j=0;j<Math.max(2,Math.ceil(length/rule.spacing));j++){const along=(j+.5)/Math.ceil(length/rule.spacing)*length-length/2,asset=assets[(n.id+j)%assets.length];photo(asset,x+Math.cos(angle)*along,n.y+h/2,z-Math.sin(angle)*along,angle+Math.PI,Math.min(1.3,rule.spacing),h*.85)}
    const wall=box(length,h,.16,x,n.y+h/2,z,maps.facade,'#e2d6bf');wall.rotation.y=angle;
