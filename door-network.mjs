@@ -5,14 +5,14 @@ import {landingWallSegments} from './stair-boundaries.mjs?v=junctions-1';
 
 // A bidirectional 60-scene ring plus a third cross-cut. 11 is coprime to 60:
 // every registered scene is reachable without an imposed chapter sequence.
-export function doorDestinations(state){
+export function doorDestinations(state,floating=false){
  if(state.story>5)return null;
- if(state.story===0&&state.room===0){const rand=seeded('A-floating-portals:'+state.seed),rooms=Array.from({length:9},(_,i)=>i+1);for(let i=rooms.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[rooms[i],rooms[j]]=[rooms[j],rooms[i]];}return rooms.slice(0,3).map(room=>({story:0,room,seed:state.seed}));}
+ if(floating&&state.story===0&&state.room===0){const rand=seeded('A-floating-portals:'+state.seed),rooms=Array.from({length:9},(_,i)=>i+1);for(let i=rooms.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[rooms[i],rooms[j]]=[rooms[j],rooms[i]];}return rooms.slice(0,3).map(room=>({story:0,room,seed:state.seed}));}
  const index=state.story*10+state.room;
  return [11,-11,23].map(offset=>{const n=(index+offset+60)%60;return{story:Math.floor(n/10),room:n%10,seed:state.seed}});
 }
 export function connectDoors(plan){
- const targets=doorDestinations(plan.state);if(!targets)return plan;
+ const targets=doorDestinations(plan.state,plan.layout.floatingDoors);if(!targets)return plan;
  const L=plan.layout,slots=plan.doors.map(d=>({node:d.node,x:d.x,y:d.y,z:d.z,yaw:d.yaw})),occupied=new Set(slots.map(d=>d.node));
  const candidates=L.nodes.filter(n=>!occupied.has(n.id)).sort((a,b)=>route(L,0,b.id).length-route(L,0,a.id).length);
  while(slots.length<3){
