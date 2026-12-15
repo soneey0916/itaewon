@@ -1,3 +1,4 @@
+import {seeded} from './random.mjs?v=compact-tunnels-3';
 import {representativeDoor,DOOR_ASSETS} from './door-registry.mjs?v=door-network-1';
 import {route} from './terrain.mjs?v=d-three-plans-2';
 import {landingWallSegments} from './stair-boundaries.mjs?v=junctions-1';
@@ -6,6 +7,7 @@ import {landingWallSegments} from './stair-boundaries.mjs?v=junctions-1';
 // every registered scene is reachable without an imposed chapter sequence.
 export function doorDestinations(state){
  if(state.story>5)return null;
+ if(state.story===0&&state.room===0){const rand=seeded('A-floating-portals:'+state.seed),rooms=Array.from({length:9},(_,i)=>i+1);for(let i=rooms.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[rooms[i],rooms[j]]=[rooms[j],rooms[i]];}return rooms.slice(0,3).map(room=>({story:0,room,seed:state.seed}));}
  const index=state.story*10+state.room;
  return [11,-11,23].map(offset=>{const n=(index+offset+60)%60;return{story:Math.floor(n/10),room:n%10,seed:state.seed}});
 }
@@ -14,7 +16,7 @@ export function connectDoors(plan){
  const L=plan.layout,slots=plan.doors.map(d=>({node:d.node,x:d.x,y:d.y,z:d.z,yaw:d.yaw})),occupied=new Set(slots.map(d=>d.node));
  const candidates=L.nodes.filter(n=>!occupied.has(n.id)).sort((a,b)=>route(L,0,b.id).length-route(L,0,a.id).length);
  while(slots.length<3){
-  const n=candidates.shift();if(!n)throw Error('Not enough door landings');
+  const n=L.maze&&!occupied.has(0)?(occupied.add(0),L.nodes[0]):candidates.shift();if(!n)throw Error('Not enough door landings');
   const e=L.edges.find(e=>e.a===n.id||e.b===n.id),other=L.nodes[e.a===n.id?e.b:e.a],yaw=Math.atan2(other.x-n.x,other.z-n.z),inset=Math.min(1.05,Math.min(n.w,n.d)*.3);
   slots.push({node:n.id,x:n.x-Math.sin(yaw)*inset,y:n.y,z:n.z-Math.cos(yaw)*inset,yaw});
  }
@@ -29,7 +31,7 @@ export function connectDoors(plan){
  plan.representativeDoor=representativeDoor(plan.state.story,plan.state.room);
  plan.visualNarrative=true;
  plan.decorativeDoors=[];
- for(const n of [L.nodes[0],L.nodes.at(-1)]){
+ for(const n of L.floatingDoors?[]:[L.nodes[0],L.nodes.at(-1)]){
   const segment=landingWallSegments(L,n,plan.doors).filter(s=>s.w>1.4).sort((a,b)=>b.w-a.w)[0];if(!segment)continue;
   const reserve=DOOR_ASSETS.find(a=>a.area==='ABCDEF'[plan.state.story]&&a.role==='reserve');
   plan.decorativeDoors.push({asset:plan.decorativeDoors.length?(reserve||plan.representativeDoor):plan.representativeDoor,x:(segment.a.x+segment.b.x)/2,y:n.y,z:(segment.a.z+segment.b.z)/2,yaw:Math.atan2(-(segment.b.z-segment.a.z),segment.b.x-segment.a.x),node:n.id});

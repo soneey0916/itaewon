@@ -1,11 +1,13 @@
 import {buildCourtyard} from './courtyard-render.mjs?v=d-three-plans-2';
+import {buildMaze} from './maze-render.mjs?v=maze-floating-1';
 import {buildDistrictD} from './district-d-render.mjs?v=d-three-plans-2';
 import {landingWallSegments} from './stair-boundaries.mjs?v=junctions-1';
 import {buildLandingJunctions} from './landing-junctions.mjs?v=junctions-1';
 import {buildPilot} from './pilot-render.mjs?v=door-depth-run-2';
-import {buildCurvedStair,buildPhotoArchitecture,roomRule}from './compact-architecture.mjs?v=door-depth-run-2';
+import {buildCurvedStair,buildPhotoArchitecture,roomRule}from './compact-architecture.mjs?v=maze-floating-1';
 export function buildTerrainWorld(options){
  buildLandingJunctions(options);
+ if(options.plan.layout.maze)return buildMaze(options);
  if(options.plan.layout.authoredD)return buildDistrictD(options);
  if(options.plan.courtyard)return buildCourtyard({...options,landingWallSegments});
  if(options.plan.pilot!==undefined)return buildPilot(options);

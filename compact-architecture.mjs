@@ -29,7 +29,8 @@ const ENCLOSURES=[
  {section:'triangle',height:3.8,spacing:2.1},
  {section:'colonnade',height:3.6,spacing:3}
 ];
-export function roomRule(plan){const spec=spaceSpec(plan.state);return{...SPACE_RULES[spec.rule],...spec,...ENCLOSURES[spec.type]}}
+// Maze layouts have no shared floor rectangle, so the open-plaza enclosure falls back to maze walls.
+export function roomRule(plan){const spec=spaceSpec(plan.state),enclosure=ENCLOSURES[spec.type];if(plan.layout?.maze&&enclosure.section==='flat')return{...SPACE_RULES[spec.rule],...spec,...ENCLOSURES[1],flat:false};return{...SPACE_RULES[spec.rule],...spec,...enclosure}}
 function section(rule,w,phase=0){const h=rule.height;
  if(['spine','well','maze'].includes(rule.section))return[[-w/2,0],[-w/2,h],[w/2,h],[w/2,0]];
  if(rule.section==='triangle')return[[-w/2,0],[0,h],[w/2,0]];

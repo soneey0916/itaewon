@@ -26,7 +26,8 @@ for(const edge of pilot.layout.edges){
  const from={...pointOnEdge(edge,.5),support:{kind:'stairs',edge:edge.id}};
  const path=walkRoute(pilot.layout,from,pilot.doors[0].node);assert(path.length>2);assert(Math.hypot(path[1].x-from.x,path[1].z-from.z)<.35,'mid-flight route jumps to landing');
 }
-for(const p of pilot.props){const n=pilot.layout.nodes[p.node],segments=landingWallSegments(pilot.layout,n,pilot.doors);if(!pilot.courtyard)assert(segments.some(s=>s.w>1.5),'no safe wall mount');else assert(n&&p.note.assetId,'curated clue lost its mounting node');}
+// Maze landings carry free-standing objects; curated pilots still mount theirs on walls.
+for(const p of pilot.props){const n=pilot.layout.nodes[p.node],segments=landingWallSegments(pilot.layout,n,pilot.doors);if(pilot.layout.maze)assert(n&&Math.abs(p.x-n.x)<=n.w/2&&Math.abs(p.z-n.z)<=n.d/2&&Math.abs(p.y-n.y)<.01,'maze object left its landing');else if(!pilot.courtyard)assert(segments.some(s=>s.w>1.5),'no safe wall mount');else assert(n&&p.note.assetId,'curated clue lost its mounting node');}
 assert.equal(failures.length,0,'stair route blocked');
 
 let junctions=0;for(let story=0;story<10;story++)for(let room=0;room<10;room++){const plan=makePlan(catalog,{story,room});for(const patch of landingJunctions(plan.layout)){const x=patch.points.reduce((s,p)=>s+p.x,0)/patch.points.length,z=patch.points.reduce((s,p)=>s+p.z,0)/patch.points.length;assert(junctionContains(patch.points,x,z));assert(supportAt(plan.layout,x,z,patch.y),'junction has no walking support');const n=plan.layout.nodes[patch.node];assert(Math.abs(x-n.x)>=n.w/2-1e-6||Math.abs(z-n.z)>=n.d/2-1e-6,'junction overlaps existing floor');junctions++;}}console.log('Supported, non-overlapping landing patches:',junctions);
