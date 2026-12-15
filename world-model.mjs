@@ -1,5 +1,5 @@
-import {isPilot,pilotPlan} from './pilot-designs.mjs?v=d-three-plans-1';
-import {makeTerrain,placeDoors,route}from './terrain.mjs?v=d-three-plans-1';
+import {isPilot,pilotPlan} from './pilot-designs.mjs?v=d-three-plans-2';
+import {makeTerrain,placeDoors,route}from './terrain.mjs?v=d-three-plans-2';
 import {PROFILES,ownership}from './profiles.mjs?v=compact-tunnels-3';
 import {seeded}from './random.mjs?v=compact-tunnels-3';
 import {storyProps}from './narrative.mjs?v=compact-tunnels-3';
@@ -12,6 +12,6 @@ export function makePlan(catalog,state){const s=normalizeState(state),profile=PR
  const keys=[];const core=pick(null,profile.signature);if(core&&core.type!=='door')keys.push(core);for(let i=keys.length;i<4;i++){const choices=pool.filter(a=>!used.has(a.id)&&!['door','wall','stairs','canopy','ground'].includes(a.type));if(!choices.length)break;const a=choices[Math.floor(rand()*choices.length)];used.add(a.id);keys.push(a)}
  const walls=[];for(let i=0;i<4;i++){const a=pick('wall')||pick('sign');if(a)walls.push(a)}const stairs=pool.filter(a=>a.type==='stairs'&&!used.has(a.id));stairs.forEach(a=>used.add(a.id));const canopies=profile.canopy==='open'?[]:pool.filter(a=>a.type==='canopy'&&!used.has(a.id));canopies.forEach(a=>used.add(a.id));const horizon=pick('wall')||pick('sign'),skyMark=pick('hanging');
  const props=storyProps(keys,layout,doors[0],s);for(const a of pool.filter(a=>!used.has(a.id)&&!['door','wall','stairs','canopy','ground'].includes(a.type))){used.add(a.id);const i=props.length,n=layout.nodes[i%layout.nodes.length],angle=Math.floor(i/layout.nodes.length)*2.4+rand()*.5,r=Math.min(n.w,n.d)*(.29+rand()*.10);props.push({asset:a,node:n.id,x:n.x+Math.cos(angle)*r,y:n.y,z:n.z+Math.sin(angle)*r,rotation:-angle-Math.PI/2,size:.8+rand()*1.6,lift:rand()})}
- const backgroundAssets=pool.filter(a=>!used.has(a.id)&&['door','canopy'].includes(a.type));backgroundAssets.forEach(a=>used.add(a.id));
+ const backgroundAssets=pool.filter(a=>!used.has(a.id)&&['door','canopy'].includes(a.type));if(layout.authoredD)for(const name of ['020-brick-backwall-module','015-left-window-module','034-ivy-brick-wall-module','045-graffiti-shutter-window','019-sliding-window','018-colorful-shop-window']){const a=catalog.find(a=>a.name===name);if(a&&!backgroundAssets.some(b=>b.id===a.id))backgroundAssets.push(a)}backgroundAssets.forEach(a=>used.add(a.id));
  return{state:s,profile,layout,doors,walls,stairs,canopies,props,horizon,skyMark,backgroundAssets,ids:[...used],phase:rand()*Math.PI*2};
 }

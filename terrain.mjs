@@ -1,5 +1,5 @@
 import {landingJunctions,junctionContains} from './landing-junctions.mjs?v=junctions-1';
-import {districtDLayout} from './district-d-layouts.mjs?v=d-three-plans-1';
+import {districtDLayout} from './district-d-layouts.mjs?v=d-three-plans-2';
 import {spaceSpec}from './area-spaces.mjs?v=desktop-space-1';
 import {makeStairPath,sampleStair,pointOnEdge} from './stair-path.mjs?v=junctions-1';
 export {pointOnEdge,edgeWidth,edgeHeight} from './stair-path.mjs?v=junctions-1';

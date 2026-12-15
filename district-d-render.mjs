@@ -2,8 +2,15 @@ import {buildCurvedStair} from './compact-architecture.mjs?v=spatial-grammars-1'
 import {landingWallSegments,stairSections} from './stair-boundaries.mjs?v=junctions-1';
 
 export function buildDistrictD(o){
- const {THREE,plan,world,box,panel,maps,registerPlatform,registerStair,registerNote}=o,L=plan.layout,form=L.authoredD;
- const facades=[...plan.walls,...plan.backgroundAssets.filter(a=>a.type==='wall'),plan.horizon].filter(Boolean);
+ const {THREE,plan,world,box,panel,maps:originalMaps,registerPlatform,registerStair,registerNote}=o,L=plan.layout,form=L.authoredD;
+ const names=['020-brick-backwall-module','015-left-window-module','034-ivy-brick-wall-module','045-graffiti-shutter-window','019-sliding-window','018-colorful-shop-window'];
+ const facades=names.map(name=>plan.backgroundAssets.find(a=>a.name===name)).filter(Boolean);
+ // Photograph masonry supplies a neutral architectural ground; the district's
+ // clocks stay at human scale as narrative objects instead of giant wallpaper.
+ const source=o.getTexture(facades[0]).image,c=document.createElement('canvas');c.width=c.height=256;
+ c.getContext('2d').drawImage(source,source.width*.08,source.height*.7,source.width*.18,source.height*.19,0,0,256,256);
+ const masonry=new THREE.CanvasTexture(c);masonry.colorSpace=THREE.SRGBColorSpace;masonry.wrapS=masonry.wrapT=THREE.RepeatWrapping;masonry.repeat.set(4,3);o.derived.push(masonry);
+ const maps={...originalMaps,brick:masonry,facade:masonry,tile:masonry};
  const skin=(a,x,y,z,w,h,yaw=0)=>panel(a,x,y,z,w,h,yaw,world,false);
  const slab=(w,h,d,x,y,z,map=maps.brick,color='#d0c5ad')=>box(w,h,d,x,y,z,map,color);
  // Solid, joined wall strips carry whole facade photographs, not rows of clocks.
