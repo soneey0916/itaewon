@@ -1,4 +1,4 @@
-import {representativeDoor} from './door-registry.mjs?v=door-network-1';
+import {representativeDoor} from './door-registry.mjs?v=door-network-2';
 import {PROFILES} from './profiles.mjs?v=desktop-space-1';
 import {AREAS,spaceSpec} from './area-spaces.mjs?v=desktop-space-1';
 const DOORS=[['A-398.png','그래피티가 남은 문'],['A-400.png','스티커가 붙은 문'],['C-040.png','정원의 철문'],['C-014.png','노후한 목재문'],['E-227.png','안내문이 붙은 문'],['A-407.png','목재 양문'],['G-301.png','골목의 철문'],['E-132.png','목재 출입문'],['H-334.png','초록 출입문'],['E-153.png','노란 접이식 문']];

@@ -1,6 +1,6 @@
-import {connectDoors} from './door-network.mjs?v=door-network-1';
-import {isPilot,pilotPlan} from './pilot-designs.mjs?v=door-network-1';
-import {makeTerrain,placeDoors,route}from './terrain.mjs?v=door-network-1';
+import {connectDoors} from './door-network.mjs?v=door-network-2';
+import {isPilot,pilotPlan} from './pilot-designs.mjs?v=door-network-2';
+import {makeTerrain,placeDoors,route}from './terrain.mjs?v=door-network-2';
 import {PROFILES,ownership}from './profiles.mjs?v=compact-tunnels-3';
 import {seeded}from './random.mjs?v=compact-tunnels-3';
 import {storyProps}from './narrative.mjs?v=compact-tunnels-3';
