@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {mazeEnclosure} from '../maze-enclosure.mjs';
+import {makeStairPath} from '../stair-path.mjs';
+const n={id:0,x:0,y:0,z:0,w:4,d:4},start={x:1.965,y:0,z:0},end={x:5,y:0,z:0};
+const edge={a:0,b:1,width:2,start,end,track:makeStairPath(start,end,1),treads:20,steps:1};
+const walls=mazeEnclosure({edges:[edge]},n);
+assert(walls.some(s=>s.a.x===-2&&s.b.x===-2&&Math.abs(s.a.z-s.b.z)===4),'opposite wall must remain closed');
+assert(walls.some(s=>Math.abs(s.a.x-1.965)<.2&&s.b.x===2),'flight must join landing wall');
+assert(!walls.some(s=>s.a.x===2&&s.b.x===2&&Math.min(s.a.z,s.b.z)<0&&Math.max(s.a.z,s.b.z)>0),'walkable opening must stay clear');
+console.log('Enclosure: opposite wall closed, flight seams joined, passage open');
