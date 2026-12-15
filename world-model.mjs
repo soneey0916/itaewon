@@ -1,3 +1,4 @@
+import {MATERIAL_PHOTOGRAPHS} from './room-materials.mjs?v=varied-materials-1';
 import {DOOR_ASSETS} from './door-registry.mjs?v=door-network-1';
 import {clearDoorApproaches} from './door-clearance.mjs?v=door-depth-run-2';
 import {connectDoors} from './door-network.mjs?v=restore-courtyard-1';
@@ -19,4 +20,4 @@ function makeLegacyPlan(catalog,state){const s=normalizeState(state),profile=PRO
  return{state:s,profile,layout,doors,walls,stairs,canopies,props,horizon,skyMark,backgroundAssets,ids:[...used],phase:rand()*Math.PI*2};
 }
 
-export function makePlan(catalog,state){const plan=connectDoors(makeLegacyPlan(catalog,state));for(const d of plan.doors){const target=makeLegacyPlan(catalog,{story:d.story,room:d.room,seed:plan.state.seed});d.previewAssets=[target.stairs[0],target.walls[0],target.props.find(p=>/plant|tree|neon|sign|pipe/.test(p.asset.name))?.asset||target.props[0]?.asset].filter(Boolean)}return clearDoorApproaches(plan)}
+export function makePlan(catalog,state){const plan=connectDoors(makeLegacyPlan(catalog,state));if(plan.layout.maze)plan.materialAssets=MATERIAL_PHOTOGRAPHS.map(name=>{const a=catalog.find(a=>a.name===name);if(!a)throw Error('Missing wall photograph: '+name);return a;});for(const d of plan.doors){const target=makeLegacyPlan(catalog,{story:d.story,room:d.room,seed:plan.state.seed});d.previewAssets=[target.stairs[0],target.walls[0],target.props.find(p=>/plant|tree|neon|sign|pipe/.test(p.asset.name))?.asset||target.props[0]?.asset].filter(Boolean)}return clearDoorApproaches(plan)}
