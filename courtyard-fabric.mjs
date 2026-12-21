@@ -37,7 +37,7 @@ export function buildCourtyardFabric({THREE,plan,world,box,panel,makeGeo,makeMat
  surface(17,-11,-1,33,34,-Math.PI/2,2,true);
  surface(1,-11,14.5,33,34,Math.PI,3,true);
  // Bottom court and thick returns anchor every lower alley to a common architecture.
- brickGeometry(30,.65,30,1,-11.5,-1,'#635f57');
+ brickGeometry(30,.65,30,1,-11.5,-1,'#635f57').userData.portraitBase=true;
  brickGeometry(8,3.8,11,-1,-9,0,'#7c7467');
  brickGeometry(4.2,11,23,-10.5,-5.7,-1,'#807669');
  brickGeometry(6,7,11,11.7,-8,-10.3,'#7b7366');
@@ -65,5 +65,5 @@ export function buildCourtyardFabric({THREE,plan,world,box,panel,makeGeo,makeMat
   const skin=photo(awnings[i%3],x,y-.12,z+1.29,6.15,1.25,0,world,'#b8bcac');skin.rotation.z=.12;
  }
  // A final distant plane is still photographed architecture, softened by the scene's depth fog.
- surface(1,-8,-32,42,36,0,4);
+ surface(1,-8,-32,42,36,0,4,true);
 }

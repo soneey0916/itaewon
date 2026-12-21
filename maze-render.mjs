@@ -1,3 +1,4 @@
+import {propDimensions} from './prop-dimensions.mjs';
 import {photographicSurface} from './photographic-surfaces.mjs?v=organic-walls-1';
 import {mazeEnclosure} from './maze-enclosure.mjs?v=sealed-maze-1';
 import {materialPlan,createRoomMaterials} from './room-materials.mjs?v=organic-walls-1';
@@ -32,7 +33,7 @@ export function buildMaze(o){
  };
  for(const e of L.edges){
   registerStair(buildCurvedStair({THREE,edge:e,world,box,maps}),e);
-  const S=stairSections(e),h=floating?.65:wallHeight;
+  const S=stairSections(e),h=floating?.65:e.vertical?1.02:wallHeight;
   // Every flight bends with its own footprint; no straight repeated stair chain.
   for(let i=1;i<S.length;i++)for(const side of ['left','right']){
    const A=S[i-1],B=S[i],a=A[side],b=B[side],y=Math.min(A.p.y,B.p.y);
@@ -45,11 +46,11 @@ export function buildMaze(o){
    }
   }}
   // Only a few stretches are covered; the room can open again after a turn.
-  if(!floating&&L.mazeForm===3&&e.id%3===0){const a=e.start,b=e.end,len=Math.hypot(b.x-a.x,b.z-a.z),skin=skins[design.edge(e)],roof=box(e.width+.2,.12,len,(a.x+b.x)/2,Math.max(a.y,b.y)+wallHeight,(a.z+b.z)/2,skin.map,skin.color);roof.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);}
+  if(!floating&&L.mazeForm===3&&e.id%3===0){const a=e.start,b=e.end,len=Math.hypot(b.x-a.x,b.z-a.z),skin=skins[design.edge(e)],roof=box(e.width+.2,.12,len,(a.x+b.x)/2,Math.max(a.y,b.y)+wallHeight,(a.z+b.z)/2,skin.map,skin.color);roof.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);roof.userData.portraitEnvelope=true;}
  }
  for(const n of L.nodes)for(const segment of mazeEnclosure(L,n))wallStrip(segment.a,segment.b,n.y,floating?.65:wallHeight,n.id,true,design.node(n));
  for(const [i,p]of plan.props.entries()){
-  const a=p.asset,n=L.nodes[p.node],w=Math.min(.85,(p.size||1.2)*.6),h=Math.min(1.5,w*a.height/a.width);
+  const a=p.asset,n=L.nodes[p.node],{w,h}=propDimensions(p,plan.state);
   if(blocksDoorApproach(plan,p.x,p.z,n.y,w,h))continue;
   const mesh=panel(a,p.x,p.y??n.y+.04,p.z,w,h,p.rotation||0);mesh.userData.index=i;mesh.userData.baseX=p.x;
   if(p.note){mesh.userData.note=p.note;mesh.userData.node=n.id;registerNote(mesh,p);}
@@ -64,5 +65,5 @@ export function buildMaze(o){
    const mesh=panel(a,x,y,z,w,h,yaw,world,false);mesh.rotation.z=(rand()-.5)*.25;
   }
  }
- for(const [kind,transforms]of Object.entries(wallMatrices)){if(!transforms.length)continue;const skin=skins[kind],mesh=new THREE.InstancedMesh(makeGeo(new THREE.BoxGeometry(1,1,1)),makeMat(new THREE.MeshStandardMaterial({map:floating?null:skin.map,color:floating?'#9fa6a4':skin.color,roughness:.95})),transforms.length);photographicSurface(mesh.material,skins[(['board','plaster','weathered'].filter(k=>k!==kind))[(design.family)%(['board','plaster','weathered'].filter(k=>k!==kind)).length]].map);transforms.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();world.add(mesh);}
+ for(const [kind,transforms]of Object.entries(wallMatrices)){if(!transforms.length)continue;const skin=skins[kind],mesh=new THREE.InstancedMesh(makeGeo(new THREE.BoxGeometry(1,1,1)),makeMat(new THREE.MeshStandardMaterial({map:floating?null:skin.map,color:floating?'#9fa6a4':skin.color,roughness:.95})),transforms.length);photographicSurface(mesh.material,skins[(['board','plaster','weathered'].filter(k=>k!==kind))[(design.family)%(['board','plaster','weathered'].filter(k=>k!==kind)).length]].map);transforms.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.userData.portraitEnvelope=true;world.add(mesh);}
 }

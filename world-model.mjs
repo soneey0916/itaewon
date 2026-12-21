@@ -1,11 +1,11 @@
 import {anchorDoors} from './door-wall-anchor.mjs?v=anchored-doors-local-1';
-import {curateMazeProps} from './prop-composition.mjs?v=wall-safe-local-1';
+import {curateMazeProps} from './prop-composition.mjs?v=uncropped-portrait-2';
 import {MATERIAL_PHOTOGRAPHS} from './room-materials.mjs?v=varied-materials-1';
 import {DOOR_ASSETS} from './door-registry.mjs?v=door-network-1';
 import {clearDoorApproaches} from './door-clearance.mjs?v=door-depth-run-2';
 import {connectDoors} from './door-network.mjs?v=restore-courtyard-1';
 import {isPilot,pilotPlan} from './pilot-designs.mjs?v=courtyard-materials-1';
-import {makeTerrain,placeDoors,route}from './terrain.mjs?v=wall-safe-local-1';
+import {makeTerrain,placeDoors,route}from './terrain.mjs?v=uncropped-portrait-2';
 import {PROFILES,ownership}from './profiles.mjs?v=compact-tunnels-3';
 import {seeded}from './random.mjs?v=compact-tunnels-3';
 import {storyProps}from './narrative.mjs?v=compact-tunnels-3';
