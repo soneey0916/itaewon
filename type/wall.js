@@ -47,6 +47,10 @@ const wall = (() => {
     });
   }
   for (const [key, [label,min,max,unit]] of Object.entries(dimensions)) slider(key,label,min,max,unit,'wallDimensions');
+  const coords=document.createElement('details');
+  coords.innerHTML='<summary>위치 미세 조정</summary>';
+  get('wallDimensions').append(coords);
+  coords.append(controls.x.input.parentNode,controls.y.input.parentNode);
   for (const [key,label] of Object.entries(effects)) slider(key,label,0,100,'%','wallEffects');
 
   const rand = (seed,n) => {
@@ -215,7 +219,8 @@ const wall = (() => {
 
   function sync() {
     const p=selected();
-    get('wallPlacement').disabled=get('wallWeather').disabled=!p;
+    get('wallPlacement').hidden=get('weather').hidden=!p;
+      get('wallPlacement').disabled=get('wallWeather').disabled=!p;
     get('wallFinish').value=p?.finish || 'paper';
     get('wallInk').value=p?.ink || '#151515';
     surface.value=state.surface;

@@ -4,7 +4,7 @@
   const get=id=>document.getElementById(id);
   const nav=[...document.querySelectorAll('[data-view]')];
   const storageKey='itaewon-dingbats-studio-v1';
-  const fieldIds=['size','spacing','slant','align','repeat','layout','scatter','wet','torn','ink','paper','transparent','palette'];
+  const fieldIds=['turn','alpha','size','spacing','slant','align','repeat','layout','scatter','wet','torn','ink','paper','transparent','palette'];
   let currentView='font';
   let capturing=false;
   let persistenceTimer;
@@ -44,9 +44,12 @@
 
   function showGlyph(){
     const regions=glyphRegions.filter(region=>region.sourceIndex===selectedGlyph);
-    const region=regions[0];
+    const region=regions.find(r=>r.copy===selectedCopy);
     const outline=get('glyphOutline');
-    get('glyphControls').disabled=!region;
+    get('glyphControls').hidden=get('glyphControls').disabled=!region;
+    get('globalTools').hidden=!!region;
+    get('resetGlyphTransform').hidden=!region;
+    if(region) showRecord(fontFor(selectedGlyph),input.value[selectedGlyph].toUpperCase());
     get('resetGlyphTransform').disabled=!region;
     outline.hidden=!region;
     if(!region){get('glyphName').textContent='';return;}
@@ -54,8 +57,9 @@
     outline.style.top=region.top/canvas.height*100+'%';
     outline.style.width=(region.right-region.left)/canvas.width*100+'%';
     outline.style.height=(region.bottom-region.top)/canvas.height*100+'%';
-    const style=glyphStyles[selectedGlyph] || {};
-    get('glyphName').textContent=input.value[selectedGlyph].toUpperCase();
+    const style=itemStyle(selectedGlyph,selectedCopy) || {};
+    get('glyphName').textContent=input.value[selectedGlyph].toUpperCase()+(selectedCopy?' · 반복 '+(selectedCopy+1):'');
+    get('removeGlyph').textContent=selectedCopy?'복사본 삭제':Number(get('repeat').value)>1?'반복 포함 삭제':'삭제';
     for(const [id,[key,amount,unit]] of Object.entries(glyphFields)){
       const value=Math.round((style[key] ?? (key==='rotation'?0:1))*amount);
       get(id).value=value;
@@ -64,10 +68,57 @@
     get('glyphInk').value=style.ink || options.ink.value;
   }
 
+  function showRecord(set,char){
+    const key=sets.indexOf(set)+char;
+    const record=get('record');
+    if(record.dataset.key===key)return;
+    record.dataset.key=key;
+    const [id,linked]=sources[key] || [];
+    record.innerHTML=`<b>${set.name} · ${char}</b>
+      <div class="stages">
+      ${linked?'<figure><img src="archive/'+id+'.webp" alt="현장 사진"><figcaption>원본 사진</figcaption></figure>':''}
+      <figure><img src="archive/${key}.png" alt="추출 마스크"><figcaption>${linked?'재추출':'PDF 추출'}</figcaption></figure>
+      <figure><span style="font-family:${set.family}">${char}</span><figcaption>딩벳</figcaption></figure></div>
+      <small>${linked?'IMG_'+id+' · 원본 축소본':'Calligraphr-Template.pdf · '+char}</small>`;
+    const zoom=document.createElement('button');
+    zoom.textContent='형태 비교 ↗';
+    zoom.onclick=()=>{
+      const dialog=get('compare');
+      dialog.querySelector('article').innerHTML=record.innerHTML;
+      dialog.querySelector('article button').remove();
+      dialog.showModal();
+    };
+    record.append(zoom);
+  }
+  get('deselect').onclick=()=>{
+    selectedGlyph=-1;
+    input.setSelectionRange(input.value.length,input.value.length);
+    showGlyph();
+  };
+  get('removeGlyph').onclick=()=>{
+    if(selectedGlyph<0)return;
+    if(selectedCopy){
+      itemStyle(selectedGlyph,selectedCopy,true).hidden=true;
+      selectedGlyph=-1;render();return;
+    }
+    pendingEdit={start:selectedGlyph,end:selectedGlyph+1};
+    input.setRangeText('',selectedGlyph,selectedGlyph+1,'end');
+    assignEdit();render();
+  };
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!get('compare').open)get('deselect').click();
+  });
+  let lastMode=get('layout').value;
+  get('layout').addEventListener('change',()=>{
+    if(get('layout').value==='pattern')get('repeat').value=3;
+    else if(lastMode==='pattern')get('repeat').value=1;
+    lastMode=get('layout').value;
+    selectedGlyph=-1;
+    render();
+  });
   function editGlyph(key,value){
     if(selectedGlyph<0) return;
-    glyphStyles[selectedGlyph] ||= {};
-    glyphStyles[selectedGlyph][key]=value;
+    itemStyle(selectedGlyph,selectedCopy,true)[key]=value;
     render();
   }
   for(const [id,[key,amount]] of Object.entries(glyphFields)){
@@ -90,12 +141,13 @@
       const dx=at.x-region.x,dy=at.y-region.y;
       const sin=Math.sin(region.rotation),cos=Math.cos(region.rotation);
       return Math.abs(dx*cos+dy*sin)<=region.halfWidth && Math.abs(-dx*sin+dy*cos)<=region.halfHeight;
-    }):glyphRegions.find(r=>r.sourceIndex===selectedGlyph);
+    }):glyphRegions.find(r=>r.sourceIndex===selectedGlyph && r.copy===selectedCopy);
+    selectedCopy=hit?.copy ?? 0;
     selectedGlyph=hit?.sourceIndex ?? -1;
     if(hit){
       input.setSelectionRange(selectedGlyph,selectedGlyph+1);
-      const style=glyphStyles[selectedGlyph] || {};
-      gesture={mode,index:selectedGlyph,x:at.x,y:at.y,cx:hit.x,cy:hit.y,offsetX:style.offsetX || 0,offsetY:style.offsetY || 0,scale:style.scale ?? 1,rotation:style.rotation || 0,distance:Math.hypot(at.x-hit.x,at.y-hit.y),angle:Math.atan2(at.y-hit.y,at.x-hit.x)};
+      const style=itemStyle(selectedGlyph,selectedCopy) || {};
+      gesture={mode,copy:selectedCopy,index:selectedGlyph,x:at.x,y:at.y,cx:hit.x,cy:hit.y,offsetX:style.offsetX || 0,offsetY:style.offsetY || 0,scale:style.scale ?? 1,rotation:style.rotation || 0,distance:Math.hypot(at.x-hit.x,at.y-hit.y),angle:Math.atan2(at.y-hit.y,at.x-hit.x)};
       frame.setPointerCapture(event.pointerId);event.preventDefault();
       frame.classList.add('is-dragging');
     }
@@ -104,7 +156,7 @@
   frame.addEventListener('pointermove',event=>{
     if(!gesture) return;
     const g=gesture,at=canvasPoint(event);
-    const style=glyphStyles[g.index] ||= {};
+    const style=itemStyle(g.index,g.copy,true);
     if(g.mode==='move'){
       style.offsetX=g.offsetX+at.x-g.x;style.offsetY=g.offsetY+at.y-g.y;
     }else if(g.mode==='scale'){
@@ -121,12 +173,13 @@
   });
   get('resetGlyphTransform').onclick=()=>{
     if(selectedGlyph<0) return;
-    Object.assign(glyphStyles[selectedGlyph] ||= {},{offsetX:0,offsetY:0,scale:1,rotation:0});render();
+    Object.assign(itemStyle(selectedGlyph,selectedCopy,true),{offsetX:0,offsetY:0,scale:1,rotation:0});render();
   };
   input.addEventListener('select',()=>{
     const index=input.selectionStart;
     if(input.selectionEnd-index===1 && /[a-z]/i.test(input.value[index] || '')){
-      selectedGlyph=index;
+      if(document.activeElement!==input)return;
+      selectedCopy=0;selectedGlyph=index;
       showGlyph();
     }
   });
@@ -196,7 +249,7 @@
     },'image/png');
     if(onWall) wall.draw();
   });
-  for(const id of ['align','repeat']) get(id).addEventListener('input',render);
+  for(const id of ['align','repeat','turn','alpha']) get(id).addEventListener('input',render);
   nav.forEach(button=>button.onclick=()=>show(button.dataset.view));
   document.addEventListener('composition-rendered',()=>{
     if(capturing) return;
@@ -229,5 +282,6 @@
   }catch{
     // The app also works when browser storage is unavailable.
   }
+  lastMode=get('layout').value;
   loadCompositionFonts();
 })();

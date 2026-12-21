@@ -56,3 +56,63 @@ main{max-width:1740px}
 }
 
 .composition-frame{touch-action:none;user-select:none;overflow:visible}.composition-frame canvas{cursor:grab}.composition-frame.is-dragging canvas{cursor:grabbing}.glyph-outline{border:1px solid #151515;outline:1px solid #fff;z-index:2}.transform-handle{position:absolute;pointer-events:auto;width:30px;height:30px;min-width:30px;padding:0;border:1px solid #151515;background:#c8ff36;color:#151515;font:20px/1 sans-serif;touch-action:none;display:grid;place-items:center}.scale-handle{right:-15px;bottom:-15px;cursor:nwse-resize}.rotate-handle{top:-40px;left:calc(50% - 15px);cursor:grab}.rotate-handle:after{content:'';position:absolute;height:10px;width:1px;background:#151515;top:29px;left:14px}.composition-help{font-size:12px;line-height:1.8;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px}.composition-help button{font-size:11px;padding:4px 7px}.transform-handle:focus-visible{outline:3px solid #9c3d2b}
+:root{--paper:#f5f5f1;--ink:#171815;--muted:#65665e;--accent:#34382b;--lime:#c8ff36}
+main{padding:0 20px 20px}
+.masthead{align-items:center;padding:12px 0;margin-bottom:14px;border:0}
+.masthead strong{font:900 clamp(22px,2.4vw,40px)/1 Arial;letter-spacing:-.065em}
+#fontView{grid-template-columns:198px minmax(0,1fr) 242px;gap:18px}
+#fontView .library,#fontView .controls,.wall-controls{padding:0;border:none;font-size:13px}
+.library fieldset{margin-bottom:8px}
+#fontView .library .grid{grid-template-columns:repeat(4,1fr);gap:2px}
+#fontView .library .key{position:relative;border:none;height:52px;padding:3px}
+.key .letter{position:absolute;left:3px;bottom:2px;font-size:10px}
+#fontView .library .glyph{font-size:34px}
+#fontView .library .key:hover,.sets button[aria-pressed=true],#sendWall{background:var(--lime);color:#131411}
+#fontView .library .sets button{border:0;border-bottom:1px solid #cdcec7;font-size:13px}
+#fontView .library #setNote{font-size:12px;line-height:1.5;min-height:36px;margin:8px 0}
+#fontView .proof,.wall-proof{border:none;background:#e4e5df;padding:12px 16px}
+#proof-label,summary{font-size:13px;font-weight:700}
+summary{cursor:pointer;padding:12px 0;border-top:1px solid #c9cbc1}
+select,.controls button{font:inherit;font-size:12px;padding:6px;background:white;border:1px solid #bdbeb6}
+.controls button:hover{background:var(--ink);color:white}
+.controls h2,.library legend{font-size:15px;margin-bottom:12px}
+.slider{grid-template-columns:58px minmax(0,1fr) 45px;font-size:13px;min-height:32px}
+output{font:12px monospace}
+.composition-help{margin:0 0 8px;min-height:28px}
+#record{border-top:1px solid #c9cbc1;padding:12px 0;margin-top:16px}
+.stages{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:10px 0}
+figure{margin:0;display:grid;grid-template-rows:1fr auto;place-items:center;background:white;font-size:11px;min-height:93px}
+figure img,figure span{width:100%;height:66px;object-fit:contain;text-align:center;font-size:58px;line-height:1}
+figcaption{padding:5px;color:#666}
+dialog{width:min(900px,95vw);border:0;background:var(--paper)}
+dialog::backdrop{background:#111a}
+dialog form{text-align:right}
+dialog figure img,dialog figure span{height:min(30vw,300px);font-size:min(26vw,245px)}
+#wallView{grid-template-columns:minmax(0,1fr) 264px}
+#wallLayers{max-height:145px;overflow:auto}
+@media(min-width:1001px){
+ #fontView .library,.controls{max-height:calc(100dvh - 155px);overflow:auto;scrollbar-width:thin}
+}
+@media(max-width:1000px){
+ #fontView{grid-template-columns:minmax(0,1fr) 225px}
+ #fontView .library .grid{grid-template-columns:repeat(auto-fit,minmax(46px,1fr))}
+}
+@media(max-width:750px){
+ main{padding:0 10px 14px}
+ .masthead{align-items:flex-start;gap:10px}
+ .mast-actions nav button,.mast-actions #save{font-size:11px;padding:8px}
+ #fontView,#wallView{grid-template-columns:minmax(0,1fr);gap:12px}
+ #fontView .library{grid-row:3}
+ #fontView .controls{grid-row:2}
+ #fontView .proof{padding:10px}
+ .panel-heading{gap:4px}
+ #sendWall{font-size:11px;padding:7px}
+}
+.masthead h1{margin:0;font-size:clamp(22px,2.25vw,38px);white-space:nowrap}
+@media(max-width:1020px){.masthead h1{display:none}}
+@media(min-width:1001px){
+ .wall-frame{max-width:calc((100dvh - 235px)*1.565);margin:auto}
+}
+#record small{font-size:11px}
+#record button{margin-top:8px}
+#fontView .key:hover .letter{color:#171815}
