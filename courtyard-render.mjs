@@ -1,6 +1,6 @@
 import {createRailing} from './photo-railing.mjs?v=connected-rails-local-1';
 import {mazeEnclosure} from './maze-enclosure.mjs?v=sealed-maze-1';
-import {buildCourtyardFabric} from './courtyard-fabric.mjs?v=connected-rails-local-1';
+import {buildCourtyardFabric} from './courtyard-fabric.mjs?v=space-portrait-1';
 import {buildCurvedStair} from './compact-architecture.mjs?v=junctions-1';
 import {stairSections} from './stair-path.mjs?v=junctions-1';
 export function buildCourtyard(o){

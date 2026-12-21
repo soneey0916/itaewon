@@ -10,8 +10,8 @@ export function buildCourtyardFabric({THREE,plan,world,box,panel,makeGeo,makeMat
  const photo=(a,x,y,z,w,h,yaw=0,parent=world,tint='#e3dccc')=>{const mesh=panel(a,x,y,z,w,h,yaw,parent,false);mesh.material.color.set(tint);return mesh};
  const quad=(v,a,color='#ddd4c3',texture=null)=>{const g=makeGeo(new THREE.BufferGeometry());g.setAttribute('position',new THREE.Float32BufferAttribute(v.flat(),3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,1,1,1,0,0,0],2));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();const material=makeMat(new THREE.MeshBasicMaterial({map:texture||getTexture(a),color,side:THREE.DoubleSide,alphaTest:.04}));const m=new THREE.Mesh(g,material);world.add(m);return m};
  const zones=[['board','board','brick','brick','plaster','plaster','weathered'],['brick','board','board','board','plaster','brick','brick'],['plaster','plaster','brick','weathered','weathered','brick','board'],['brick','weathered','weathered','brick','plaster','plaster','brick'],['board','board','brick','plaster','plaster','brick','weathered']];
- const surface=(x,y,z,w,h,yaw,phase)=>{
-  const root=new THREE.Group();root.position.set(x,y,z);root.rotation.y=yaw;world.add(root);
+ const surface=(x,y,z,w,h,yaw,phase,envelope=false)=>{
+  const root=new THREE.Group();root.position.set(x,y,z);root.rotation.y=yaw;root.userData.portraitEnvelope=envelope;world.add(root);
   brickGeometry(w,h,.5,0,h/2,-.34,'#8f8175',root);
   // Whole photographs preserve door/window relations and irregular ivy contours.
   const bays=Math.ceil(w/4.7),tiers=Math.ceil(h/4.1);
@@ -32,10 +32,10 @@ export function buildCourtyardFabric({THREE,plan,world,box,panel,makeGeo,makeMat
   return root;
  };
  // A continuous photographic canyon surrounds the actual walking loop.
- surface(1,-11,-17.5,33,34,0,0);
- surface(-12.8,-11,-1,33,34,Math.PI/2,1);
- surface(17,-11,-1,33,34,-Math.PI/2,2);
- surface(1,-11,14.5,33,34,Math.PI,3);
+ surface(1,-11,-17.5,33,34,0,0,true);
+ surface(-12.8,-11,-1,33,34,Math.PI/2,1,true);
+ surface(17,-11,-1,33,34,-Math.PI/2,2,true);
+ surface(1,-11,14.5,33,34,Math.PI,3,true);
  // Bottom court and thick returns anchor every lower alley to a common architecture.
  brickGeometry(30,.65,30,1,-11.5,-1,'#635f57');
  brickGeometry(8,3.8,11,-1,-9,0,'#7c7467');
